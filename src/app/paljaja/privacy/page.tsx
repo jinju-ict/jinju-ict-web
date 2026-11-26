@@ -14,11 +14,32 @@ import { SITE_URL } from "@/lib/site";
  * ⚠️ 경로(/paljaja/privacy)는 Play Console 에 등록되어 있으므로 변경 금지.
  *    (앱 이름이 팔자상담소 → 운명관측소 로 바뀌었어도 URL 은 그대로 유지)
  *
- * ⚠️ 이 브랜치(privacy-2026-revision)는 신년 업데이트 개정안이다 — 게시 전(법무 확인 대기).
- *   - 원문: saju 저장소 docs/legal/2026-11-개인정보처리방침-개정안.md (근거는 -변경대조표.md).
- *   - 게시 순서: 법무 확인 → 아래 ANNOUNCED_ON·EFFECTIVE_ON 채우기 → <Unconfirmed> 자리 모두 채우기
- *     (grep "Unconfirmed") → 공고일에 main 반영(시행 7일 전 공고, 앱 배포일 시행 — 대표님 결정 5).
+ * 현행본: 2026-11-27 공고·시행 (신년 업데이트 개정).
+ *   - 대표님 결정(2026-11-27): 7일 사전 공고 대신 당일 게시·시행하고 같은 날 앱 1.1.0+14 출시.
+ *   - 원문: saju 저장소 docs/legal/2026-11-개인정보처리방침-개정안.md (근거 -변경대조표.md, 공고 -공고문.md).
+ *     본문 맨 위 '개정 안내' 상자가 공고문과 같은 내용이다.
  *   - 결제(별가루·Google Play 인앱 결제) 항목 포함 — 대표님 결정 2026-11-26.
+ *
+ * 제6조 국외 이전 표의 연락처·보유 기간·실행 지역 근거 (2026-11-27 공식 문서 확인):
+ *   - Anthropic 보관: "automatically delete inputs and outputs on our backend within 30 days of receipt or
+ *     generation", 이용정책 위반으로 자동 분류되면 입력·출력 최대 2년, 법령 준수 예외 —
+ *     https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data (2026-07-01 판).
+ *     운영 모델 claude-haiku-5-5(saju app/config/settings.py 기본값)는 30일 보관이 필수인 Covered Models
+ *     (Fable·Mythos 계열)가 아니다 — https://platform.claude.com/docs/en/manage-claude/api-and-data-retention
+ *   - Anthropic 학습: "Anthropic may not train models on Customer Content from Services." —
+ *     https://www.anthropic.com/legal/commercial-terms (B항, 2025-06-17 시행). 운영 키는 Max/Ultra 플랜에
+ *     연결한 Claude Console 조직에서 발급한 API 키(Console = 상용 API).
+ *   - Google 문의처 googlekrsupport@google.com(Google LLC privacy team), 보관(계정 관련 정보는 계정 삭제 시까지,
+ *     법적 의무 이행을 위해 상거래관계 종료 후 5년 이상 가능) — https://policies.google.com/privacy/additional?hl=ko&gl=kr
+ *     ('한국 거주자를 위한 개인정보 관련 추가 정보', 효력발생일 2026-05-13).
+ *   - Vercel 문의처 privacy@vercel.com — https://vercel.com/legal/privacy-policy (2026-06-01 판). 기간을 따로
+ *     적지 않고 "minimum necessary period" 라고만 하므로 그 밖의 정보는 'Vercel 정책에 따라' 로 적었다.
+ *   - Vercel 런타임 로그 보관 Hobby 1시간 — https://vercel.com/docs/logs/runtime (Limits 표). 팀 요금제 hobby
+ *     (2026-11-27 vercel api /v2/teams 확인). ⚠️ 요금제를 올리면(Pro 1일·Observability Plus 30일) 함께 고칠 것.
+ *   - Vercel 실행 지역 워싱턴 D.C.(iad1): vercel.ts·next.config.ts 에 regions 설정 없음 → 신규 프로젝트 기본값 iad1
+ *     (https://vercel.com/docs/functions/configuring-functions/region). 2026-11-27 Vercel API 로 프로젝트
+ *     functionDefaultRegions=["iad1"] 확인, 운영 응답 x-vercel-id "icn1::iad1::…"(전달 거점 서울·실행 워싱턴).
+ *     ⚠️ regions 를 바꾸면(예: icn1) 제5조·제6조 Vercel 행을 함께 고칠 것.
  *
  * 본문 근거(개정안 작성 2026-11-26, saju 신년업데이트 워크트리 기준):
  *   - 인증: Google 로그인(google_sign_in) → 백엔드가 Google ID 토큰 검증 후 자체 토큰 발급. Firebase 미사용.
@@ -36,12 +57,11 @@ import { SITE_URL } from "@/lib/site";
  */
 
 // ── 공고일·시행일: 이 두 값만 바꾸면 본문 머리·바닥 표기가 함께 바뀐다 ──────────────
-// 법무 확인 뒤 대표님이 정한다. 형식 "YYYY-MM-DD" (예: "2027-01-20").
-// 공고일 = 시행 7일 전, 시행일 = 앱 배포일 (대표님 결정 5).
-const ANNOUNCED_ON = "YYYY-MM-DD";
-const EFFECTIVE_ON = "YYYY-MM-DD";
+// 형식 "연-월-일"(예: "2026-11-27"). 이번 개정은 공고일 = 시행일 = 앱 1.1.0+14 출시일 (대표님 결정 2026-11-27).
+const ANNOUNCED_ON = "2026-11-27";
+const EFFECTIVE_ON = "2026-11-27";
 
-/** "2027-01-20" → "2027년 1월 20일". 아직 자리표시면 그대로 보여 준다(게시 전 확인용). */
+/** "2027-01-20" → "2027년 1월 20일". 형식이 다르면 그대로 보여 준다. */
 function toKoreanDate(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!m) return iso;
@@ -50,14 +70,6 @@ function toKoreanDate(iso: string): string {
 
 const ANNOUNCED_DATE = toKoreanDate(ANNOUNCED_ON);
 const EFFECTIVE_DATE = toKoreanDate(EFFECTIVE_ON);
-
-/**
- * 코드·문서로 아직 확인하지 못한 값의 자리표시. 게시 전 모두 실제 값으로 바꾼다.
- * (남은 자리: grep "Unconfirmed")
- */
-function Unconfirmed({ children }: { children: React.ReactNode }) {
-  return <span className="font-semibold text-destructive">[확인 필요: {children}]</span>;
-}
 
 export const metadata: Metadata = {
   title: "운명관측소 개인정보처리방침",
@@ -97,6 +109,46 @@ export default function PaljajaPrivacyPage() {
         </>
       }
     >
+      {/* 개정 안내 = saju docs/legal/2026-11-개인정보처리방침-공고문.md 본문. 별도 공지 페이지가 없어 방침 맨 위에 둔다.
+          다음 개정 때 이 상자는 새 안내로 바꾸고, 이번 내용은 제12조 이력 줄로만 남긴다. */}
+      <section
+        aria-label="개인정보처리방침 개정 안내"
+        className="rounded-sm border border-border bg-muted/40 px-4 py-3 text-sm leading-7 text-foreground/90 sm:text-[15px]"
+      >
+        <p className="font-semibold text-foreground">
+          개인정보처리방침 개정 안내 ({ANNOUNCED_DATE} 공고 · {EFFECTIVE_DATE} 시행)
+        </p>
+        <p className="mt-1.5">
+          새해 업데이트로 새 기능이 더해지면서, 그 기능에서 다루는 정보를 알기 쉽게 알려
+          드리고자 개인정보처리방침을 고쳤습니다. 주요 변경 내용은 다음과 같습니다.
+        </p>
+        <Items>
+          <li>
+            앱 안에서 부를 이름으로 쓰는 닉네임(선택)을 처리 항목에 더했습니다. 입력하지
+            않아도 이용할 수 있고, 내 별 정보 화면에서 언제든 바꾸거나 지울 수 있습니다.
+          </li>
+          <li>
+            새 기능에서 다루는 정보를 더했습니다: 태어난 시각 맞추기·과거 확인 질문의 답, 내
+            별 정보를 고친 기록, 정밀 관측 결과, 공유 링크와 그 열람 기록, 웹 ‘내 행성
+            찾기’ 조회 정보(입력한 생년월일은 저장하지 않습니다), 별가루를 충전하는 경우의
+            구매 정보.
+          </li>
+          <li>
+            AI 풀이·이야기 답변을 만드는 Anthropic(미국)으로 보내는 정보에 닉네임(입력 시)과
+            정밀 관측의 행성 배치 계산값을 더했습니다. (AI 처리 업체 표기는 2026년 11월
+            26일에 이미 바로잡았습니다.)
+          </li>
+          <li>
+            처리 위탁·국외 이전에 Google Play 인앱 결제(Google)와 웹사이트 운영(Vercel,
+            미국)을 더하고, 국외로 이전받는 업체별 개인정보 문의처와 보유·이용 기간을 함께
+            적었습니다.
+          </li>
+        </Items>
+        <p className="mt-1.5">
+          궁금한 점은 제11조의 문의처(teobaek830@gmail.com)로 문의해 주세요.
+        </p>
+      </section>
+
       <LegalArticle no={1} title="개인정보의 처리 목적">
         <p>개발자는 다음의 목적을 위하여 필요한 최소한의 개인정보를 처리합니다.</p>
         <div className="space-y-4">
@@ -480,8 +532,8 @@ export default function PaljajaPrivacyPage() {
               <LegalTd>AI 풀이·정밀 관측·이야기 답변 생성</LegalTd>
               <LegalTd>제6조에 기재된 항목</LegalTd>
             </tr>
-            {/* 확인 필요: Vercel 을 위탁·국외 이전으로 적어야 하는지, 실제 함수 실행 지역·로그 보관
-                기간 (대조표 3장 8번·4장 6번). */}
+            {/* 실행 지역(iad1)·로그 보관(Hobby 1시간)은 파일 머리 주석의 근거로 확인(2026-11-27).
+                법무 확인: Vercel 을 위탁·국외 이전으로 함께 적는 방식이 맞는지 (대조표 3장 8번). */}
             <tr>
               <LegalTd>Vercel Inc.</LegalTd>
               <LegalTd>
@@ -533,14 +585,14 @@ export default function PaljajaPrivacyPage() {
                 네트워크(HTTPS)를 통한 API 전송
               </LegalTd>
               <LegalTd>
-                <Unconfirmed>Anthropic API 데이터 보관 기간</Unconfirmed>
+                받은 날 또는 생성된 날부터 30일 이내 자동 삭제 (예외는 아래 안내 참고)
               </LegalTd>
             </tr>
             <tr>
               <LegalTd>
                 Google LLC
                 <br />
-                (<Unconfirmed>연락처</Unconfirmed>)
+                (개인정보 문의: googlekrsupport@google.com)
               </LegalTd>
               <LegalTd>미국 등 Google 데이터센터 소재 국가</LegalTd>
               <LegalTd>
@@ -553,24 +605,25 @@ export default function PaljajaPrivacyPage() {
                 네트워크(HTTPS)를 통한 전송
               </LegalTd>
               <LegalTd>
-                <Unconfirmed>보유·이용 기간</Unconfirmed>
+                Google 개인정보처리방침에 따름 (Google 계정 관련 정보는 Google 계정 삭제
+                시까지, 법령상 보관 의무가 있는 거래 기록은 상거래 관계가 끝난 뒤 5년 이상
+                보관될 수 있음)
               </LegalTd>
             </tr>
             <tr>
               <LegalTd>
                 Vercel Inc.
                 <br />
-                (<Unconfirmed>연락처</Unconfirmed>)
+                (개인정보 문의: privacy@vercel.com)
               </LegalTd>
-              <LegalTd>
-                미국 <Unconfirmed>웹 서버 실행 지역</Unconfirmed>
-              </LegalTd>
+              <LegalTd>미국 (웹 서버 실행 지역: 워싱턴 D.C.)</LegalTd>
               <LegalTd>웹 접속 정보, 웹 ‘내 행성 찾기’ 입력값</LegalTd>
               <LegalTd>
                 웹 페이지 제공 / 웹 이용 시마다 / 암호화된 네트워크(HTTPS)를 통한 전송
               </LegalTd>
               <LegalTd>
-                <Unconfirmed>보유·이용 기간</Unconfirmed>
+                웹 서버 실행 기록(런타임 로그)은 1시간 보관, 그 밖의 정보는 Vercel의 정책에
+                따라 처리·보관 (웹 ‘내 행성 찾기’ 입력값은 전달만 하고 저장하지 않음)
               </LegalTd>
             </tr>
           </tbody>
@@ -581,10 +634,13 @@ export default function PaljajaPrivacyPage() {
             이름을 전송하지 않습니다. 다만 이용자가 입력한 닉네임과 이야기 질문 내용은
             그대로 전송됩니다.
           </li>
-          {/* 확인 필요: Anthropic 의 학습 이용 여부·보관 기간을 적용 약관으로 확인해 구체적으로 적기
-              (대조표 3장 6번·4장 4번). 확인 전에는 아래 문장 이상의 약속을 쓰지 말 것. */}
+          {/* 근거: 파일 머리 주석의 Anthropic 상용 약관 B항(학습 금지)·Privacy Center 보관 안내(30일·최대 2년).
+              Anthropic 이 정책을 바꾸면 이 줄과 표의 보유 기간 칸을 함께 고칠 것. */}
           <li>
-            전송된 정보는 Anthropic의 API 데이터 처리 정책에 따라 처리·보관될 수 있습니다.
+            Anthropic의 상용 API 약관에 따라 전송된 정보는 AI 모델 학습에 쓰이지 않으며,
+            Anthropic의 데이터 보관 정책에 따라 받은 날 또는 생성된 날부터 30일 이내에 자동
+            삭제됩니다. 다만 Anthropic의 이용정책 위반 여부 검토 대상으로 자동 분류된 경우
+            최대 2년, 법령상 보관이 필요한 경우 그 기간 동안 보관될 수 있습니다.
           </li>
           <li>
             국외 이전을 원하지 않는 경우 AI 풀이·이야기 기능 이용을 중단하거나 회원 탈퇴를
@@ -680,6 +736,13 @@ export default function PaljajaPrivacyPage() {
           개인정보처리방침 페이지를 통하여 사전에 안내합니다.
         </p>
         <ul className="list-disc space-y-1 pl-5 text-foreground/80">
+          <li>
+            현재 개인정보처리방침: 2026년 11월 27일 공고·시행 — 닉네임(선택)과 새 기능(태어난
+            시각 맞추기·과거 확인 질문, 내 별 정보 고친 기록, 정밀 관측, 공유 링크, 웹 ‘내
+            행성 찾기’)의 처리 정보, 별가루 구매 정보 추가 / Anthropic 전송 항목에 닉네임·행성
+            배치 계산값 추가 / 위탁·국외 이전에 Google Play 결제·Vercel 추가, 업체별 문의처와
+            보유·이용 기간 기재 (본문 맨 위 ‘개정 안내’ 참고)
+          </li>
           <li>
             이전 개인정보처리방침: 2026년 11월 15일 공고·시행 (2026년 11월 26일 AI 처리
             업체 표기를 Anthropic, PBC로 정정)
