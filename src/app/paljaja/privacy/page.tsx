@@ -19,7 +19,11 @@ import { SITE_URL } from "@/lib/site";
  *   - 서버: Microsoft Azure Container Apps(한국 중부 리전, 1.0.2+8 부터 — 2026-11-15 이전 확인) /
  *     DB: Supabase Postgres(AWS 서울 리전). 이전 Cloud Run 은 운영 제외(/health 500).
  *   - 서버 로그: Log Analytics 'saju-logs' (koreacentral, 보관 30일) — 2026-11-15 az CLI 확인.
- *   - AI: OpenAI Responses API(store=false). 생년월일·출생시간·성별 원문과 이메일·이름은 전송하지 않음.
+ *   - AI: Anthropic Claude(Messages API, Anthropic, PBC · 미국) — 2026-11-15 결정·11-17 운영 전환
+ *     (그 전은 OpenAI). 방침 표기는 2026-11-26 정정. 생년월일·출생시간·성별 원문과 이메일·이름은
+ *     전송하지 않음. Claude 요청에는 OpenAI 의 store=false 같은 '응답 저장 끔' 설정이 없으므로
+ *     보관·학습에 관한 약속은 Anthropic 약관·정책으로 확인된 것만 적을 것.
+ *     개인정보 문의처 privacy@anthropic.com — anthropic.com/legal/privacy 기준(2026-11-26 확인).
  *   - 인앱결제·광고·광고 식별자·Firebase Analytics·외부 오류 수집 SDK: 현재 코드에 없음.
  *   - 앱 내 회원탈퇴 기능 없음 → 이메일 요청 + /paljaja/delete-account 안내 페이지.
  * 서비스 구현이 바뀌면(결제·광고·분석 SDK 도입, 서버/DB 이전 등) 이 문서를 함께 개정할 것.
@@ -28,6 +32,10 @@ import { SITE_URL } from "@/lib/site";
 // 공고일·시행일: 2026-11-15 (대표님 확정 — 실제 처리 방식과 즉시 일치시키기 위해 당일 시행).
 const ANNOUNCED_DATE = "2026년 11월 15일";
 const EFFECTIVE_DATE = "2026년 11월 15일";
+// 사실 정정(7일 공고 없이 즉시 반영 — 대표님 결정 2026-11-26): AI 처리 업체 표기 OpenAI → Anthropic.
+// 처리 방식이 새로 바뀐 개정이 아니라 게시본을 실제와 맞춘 정정이므로 공고일·시행일은 그대로 두고
+// 제12조에 정정 이력만 남긴다.
+const AI_VENDOR_CORRECTED_DATE = "2026년 11월 26일";
 
 export const metadata: Metadata = {
   title: "운명관측소 개인정보처리방침",
@@ -279,7 +287,7 @@ export default function PaljajaPrivacyPage() {
               <LegalTd>서비스 데이터베이스에 저장되는 개인정보(제2조의 항목)</LegalTd>
             </tr>
             <tr>
-              <LegalTd>OpenAI, LLC</LegalTd>
+              <LegalTd>Anthropic, PBC</LegalTd>
               <LegalTd>AI 풀이 및 상담 답변 생성</LegalTd>
               <LegalTd>제6조에 기재된 항목</LegalTd>
             </tr>
@@ -306,7 +314,11 @@ export default function PaljajaPrivacyPage() {
           </thead>
           <tbody>
             <tr>
-              <LegalTd>OpenAI, LLC</LegalTd>
+              <LegalTd>
+                Anthropic, PBC
+                <br />
+                (개인정보 문의: privacy@anthropic.com)
+              </LegalTd>
               <LegalTd>미국</LegalTd>
               <LegalTd>
                 사주 원국 계산값(8글자·일간·오행·십신·납음 등), 운세 계산값, (입력 시)
@@ -330,13 +342,12 @@ export default function PaljajaPrivacyPage() {
         </table>
         <ul className="list-disc space-y-1 pl-5 text-foreground/80">
           <li>
-            OpenAI로는 생년월일·출생시간·성별의 원문, 이메일 주소, 이름 등 이용자를 직접
-            식별할 수 있는 정보를 전송하지 않습니다. 다만 상담 질문에 이용자가 직접 입력한
-            내용은 그대로 전송됩니다.
+            Anthropic으로는 생년월일·출생시간·성별의 원문, 이메일 주소, 이름 등 이용자를
+            직접 식별할 수 있는 정보를 전송하지 않습니다. 다만 상담 질문에 이용자가 직접
+            입력한 내용은 그대로 전송됩니다.
           </li>
           <li>
-            개발자는 OpenAI API 호출 시 응답 저장 기능을 사용하지 않도록 설정하고 있으며,
-            전송된 정보는 OpenAI의 API 데이터 처리 정책에 따라 처리·보관될 수 있습니다.
+            전송된 정보는 Anthropic의 API 데이터 처리 정책에 따라 처리·보관될 수 있습니다.
           </li>
           <li>
             국외 이전을 원하지 않는 경우 AI 풀이·상담 기능 이용을 중단하거나 회원 탈퇴를
@@ -419,6 +430,10 @@ export default function PaljajaPrivacyPage() {
           개인정보처리방침 페이지를 통하여 사전에 안내합니다.
         </p>
         <ul className="list-disc space-y-1 pl-5 text-foreground/80">
+          <li>
+            {AI_VENDOR_CORRECTED_DATE} 정정: 제5조·제6조의 AI 풀이·상담 처리 업체 표기를 실제
+            처리 업체인 Anthropic, PBC로 바로잡았습니다 (종전 표기: OpenAI, LLC).
+          </li>
           <li>
             이전 개인정보처리방침: 2026년 6월 26일 공고·시행 (서비스명 ‘팔자상담소’)
           </li>
