@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { Gaegu, Gowun_Dodum, Roboto_Mono } from "next/font/google";
 import { headers } from "next/headers";
+import "@/components/paljaja/design-system.css";
+import { HandDrawnButton } from "@/components/paljaja/hand-drawn-button";
+import { HandDrawnFrame } from "@/components/paljaja/hand-drawn-frame";
 import {
   BreathingStar,
-  GrainOverlay,
+  PaperTexture,
   WobblyDivider,
   WuxingPlanet,
 } from "@/components/paljaja/hand-drawn";
@@ -12,7 +15,6 @@ import {
   ELEMENT_META,
   ELEMENT_ORDER,
   SHARE_APP_NAME,
-  dayMasterLabel,
   fetchSharedSaju,
   fetchStoreUrl,
   shareHeadline,
@@ -26,9 +28,13 @@ import {
  * 사주 요약(행성·일간·대표 한 줄·키워드·오행 분포)과 구글플레이 버튼만 보여준다.
  * 닫혔거나 없는 링크는 구분 없이 같은 안내를 보여준다.
  *
- * 화면은 앱(saju/mobile)의 디자인 시스템을 그대로 따른다 — 아이보리 종이 + 먹빛 손그림
- * 프레임, 개구체(손글씨)·고운돋움(본문)·Roboto Mono(라벨), 오행 색 액센트.
- * 루트의 `.saju-share` 마커가 globals.css 규칙과 맞물려 회사 헤더(로고)·푸터를 숨긴다.
+ * 화면은 앱(saju/mobile)의 디자인 시스템과 '관찰 결과'(행성 공개) 화면 구성을 그대로 따른다 —
+ * 점-모눈 아이보리 종이, 펜으로 그린 비대칭 프레임·버튼(AsymmetricContainer/Button), 표정 있는
+ * 통통 행성과 반짝이, 다섯 행성 × 개수의 에너지 분포, 개구체·고운돋움·Roboto Mono.
+ * 토큰·움직임은 `components/paljaja/design-system.css`(앱 값 그대로), 손그림 부품은
+ * `components/paljaja/hand-drawn*`. 루트의 `.saju-share` 마커가 회사 헤더(로고)·푸터를 숨긴다.
+ *
+ * 문구는 기획 확정본(2026-11-25 백승주 님 회신 — 스토어 문구 문서 ⑤ '공유 웹' 표)을 따른다.
  *
  * 매 요청 렌더링(열람 기록 + 닫힌 링크 즉시 반영) — 캐시하지 않는다.
  */
@@ -77,19 +83,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, tag = true }: { children: React.ReactNode; tag?: boolean }) {
   return (
     <div
       className={`saju-share ${gaegu.variable} ${gowunDodum.variable} ${robotoMono.variable} relative min-h-dvh overflow-hidden`}
     >
-      <GrainOverlay />
-      <BreathingStar size={16} className="absolute left-7 top-9" />
-      <BreathingStar size={12} className="absolute right-9 top-16" delay={1.1} />
-      <BreathingStar size={10} className="absolute right-6 top-[46%]" delay={0.6} />
-      <div className="relative mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-10 pt-12">
-        <p className="saju-mono text-center text-xs tracking-[0.45em] text-[var(--saju-ink-dim)]">
-          {SHARE_APP_NAME}
-        </p>
+      <PaperTexture />
+      <div className="relative mx-auto flex min-h-dvh max-w-[440px] flex-col px-7 pb-10 pt-9">
+        <div className="flex items-center justify-between">
+          <p className="saju-tag">{tag ? "[관찰 결과]" : ""}</p>
+          <p className="saju-mono text-[11px] tracking-[0.3em] text-[var(--saju-ink-muted)]">
+            {SHARE_APP_NAME}
+          </p>
+        </div>
         {children}
         <footer className="mt-auto pt-12 text-center text-xs text-[var(--saju-ink-muted)]">
           <span>진주 정보통신</span>
@@ -105,26 +111,21 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function StoreButton({ href }: { href: string }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="saju-button saju-hand flex min-h-14 w-full items-center justify-center gap-2 px-6 py-3 text-2xl text-[var(--saju-ink)]"
-    >
+    <HandDrawnButton href={href} external seed={77}>
       <span>앱에서 내 별 보러 가기</span>
-      <span aria-hidden="true" className="text-[var(--saju-metal)]">
+      <span aria-hidden="true" className="text-[var(--saju-accent)]">
         ›
       </span>
-    </a>
+    </HandDrawnButton>
   );
 }
 
 function ClosedShare({ storeUrl }: { storeUrl: string }) {
   return (
-    <Shell>
+    <Shell tag={false}>
       <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
-        <WuxingPlanet element="metal" color="var(--saju-border)" size={132} />
-        <h1 className="saju-hand mt-8 break-keep text-4xl text-[var(--saju-ink)]">
+        <WuxingPlanet element="metal" color="var(--saju-border)" size={132} sparkles={0} />
+        <h1 className="saju-hand mt-8 break-keep text-[34px] text-[var(--saju-ink)]">
           더 이상 볼 수 없는 공유입니다
         </h1>
         <p className="mt-4 break-keep text-balance text-[15px] leading-7 text-[var(--saju-ink-dim)]">
@@ -139,27 +140,23 @@ function ClosedShare({ storeUrl }: { storeUrl: string }) {
   );
 }
 
-function WuxingBars({ summary }: { summary: ShareSummary }) {
-  const counts = ELEMENT_ORDER.map((el) => summary.wuxing[ELEMENT_META[el].key] ?? 0);
-  const max = Math.max(1, ...counts);
+/** 나의 에너지 분포 — 앱 '관찰 결과'와 같이 다섯 행성 × 개수(0 이면 흐리게). */
+function EnergyPlanets({ summary }: { summary: ShareSummary }) {
   return (
-    <ul className="space-y-3" aria-label="오행 분포">
-      {ELEMENT_ORDER.map((el, i) => {
+    <ul
+      className="flex flex-wrap justify-around gap-x-2 gap-y-[14px] px-2 py-5"
+      aria-label="나의 에너지 분포"
+    >
+      {ELEMENT_ORDER.map((el) => {
         const meta = ELEMENT_META[el];
+        const count = summary.wuxing[meta.key] ?? 0;
         return (
-          <li key={el} className="flex items-center gap-3">
-            <span className="saju-hand w-6 text-2xl text-[var(--saju-ink)]">{meta.ko}</span>
-            <span className="saju-bar block h-4 flex-1 overflow-hidden">
-              <span
-                className="block h-full"
-                style={{
-                  width: `${(counts[i] / max) * 100}%`,
-                  backgroundColor: meta.color,
-                }}
-              />
+          <li key={el} className="flex w-[78px] flex-col items-center">
+            <span style={{ opacity: count === 0 ? 0.35 : 1 }}>
+              <WuxingPlanet element={el} color={meta.color} size={78} sparkles={1} />
             </span>
-            <span className="saju-mono w-5 text-right text-sm tabular-nums text-[var(--saju-ink-dim)]">
-              {counts[i]}
+            <span className="saju-mono mt-1 text-[11px] text-[var(--saju-ink)]">
+              <span className="sr-only">{meta.planet} </span>× {count}
             </span>
           </li>
         );
@@ -184,64 +181,72 @@ export default async function SharedSajuPage({ params }: PageProps) {
 
   return (
     <Shell>
-      <h1 className="saju-hand mt-5 text-center text-[2.6rem] text-[var(--saju-ink)]">
-        {meta.planet}에서 온 사람
+      {/* 행성 공개 — 표정 있는 통통 행성 + 반짝이 (앱 '관찰 결과' 상단) */}
+      <div className="mt-7 flex justify-center">
+        <WuxingPlanet element={summary.element} color={meta.color} size={150} face bouncy />
+      </div>
+      <h1 className="saju-hand mt-3 break-keep text-center text-[36px] leading-tight text-[var(--saju-ink)]">
+        <span style={{ color: meta.color }}>{meta.planet}</span>에서 온 사람
       </h1>
+      {/* 대표 한 줄이 없으면 아래 인용이 이 문구로 대신 채워지므로 겹쳐 보이지 않게 뺀다. */}
+      {summary.headline?.trim() ? (
+        <p className="mt-1 text-center text-[14px] text-[var(--saju-ink-dim)]">{meta.keyword}</p>
+      ) : null}
 
-      <div className="mt-6 flex justify-center">
-        <WuxingPlanet element={summary.element} color={meta.color} />
-      </div>
-      <p
-        className="saju-mono mt-4 text-center text-[13px] font-medium tracking-wide"
-        style={{ color: meta.color }}
-      >
-        일간 {dayMasterLabel(summary.day_master)} · {meta.keyword}
-      </p>
+      {/* 대표 한 줄 + 키워드 */}
+      <HandDrawnFrame className="mt-9" seed={67} estimate={{ width: 356, height: 190 }}>
+        <div className="px-6 pb-6 pt-7 text-center">
+          <p className="saju-hand break-keep text-balance text-[28px] text-[var(--saju-ink)]">
+            “{shareHeadline(summary)}”
+          </p>
+          {summary.keywords.length > 0 ? (
+            <ul className="mt-5 flex flex-wrap justify-center gap-2">
+              {summary.keywords.map((keyword, i) => (
+                <li key={keyword}>
+                  <HandDrawnFrame
+                    seed={90 + i}
+                    radius={12}
+                    shadow={false}
+                    strokeWidth={1.5}
+                    stroke={meta.color}
+                    fill={`color-mix(in srgb, ${meta.color} var(--saju-chip-fill-mix), var(--saju-surface))`}
+                    estimate={{ width: 110, height: 34 }}
+                  >
+                    <span className="block px-3.5 py-1.5 text-[14px] text-[var(--saju-ink)]">
+                      #{keyword}
+                    </span>
+                  </HandDrawnFrame>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </HandDrawnFrame>
 
-      <section
-        className="saju-frame mt-7 px-6 py-7 text-center"
-        style={{ borderColor: "var(--saju-cyan)" }}
-      >
-        <p className="saju-hand break-keep text-balance text-[1.9rem] text-[var(--saju-ink)]">
-          “{shareHeadline(summary)}”
+      {/* 나의 에너지 분포 */}
+      <section className="mt-9">
+        <h2 className="saju-hand text-[24px] text-[var(--saju-ink)]">나의 에너지 분포</h2>
+        <p className="mt-1 text-[13px] text-[var(--saju-ink-dim)]">
+          숫자가 클수록 그 행성의 에너지를 많이 타고났어요.
         </p>
-        {summary.keywords.length > 0 ? (
-          <ul className="mt-5 flex flex-wrap justify-center gap-2">
-            {summary.keywords.map((keyword) => (
-              <li
-                key={keyword}
-                className="saju-chip px-3.5 py-1 text-sm text-[var(--saju-ink)]"
-                style={
-                  {
-                    "--saju-chip-color": meta.color,
-                    backgroundColor: `${meta.color}29`,
-                  } as React.CSSProperties
-                }
-              >
-                #{keyword}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <HandDrawnFrame className="mt-3.5" seed={71} estimate={{ width: 356, height: 250 }}>
+          <EnergyPlanets summary={summary} />
+        </HandDrawnFrame>
       </section>
 
-      <section className="saju-frame saju-frame-alt mt-6 px-6 py-6">
-        <h2 className="saju-mono mb-4 text-xs tracking-[0.3em] text-[var(--saju-ink-dim)]">
-          오행 분포
-        </h2>
-        <WuxingBars summary={summary} />
-      </section>
-
-      <div className="mt-9">
-        <WobblyDivider />
+      <div className="mt-10">
+        <WobblyDivider seed={23} />
       </div>
 
-      <section className="mt-7 text-center">
-        <p className="saju-hand text-4xl text-[var(--saju-ink)]">당신은, 어떤 별인가요?</p>
-        <p className="mt-3 break-keep text-balance text-[15px] leading-7 text-[var(--saju-ink-dim)]">
-          생년월일만 넣으면 나의 행성과 평생 사주 풀이를 볼 수 있어요.
+      {/* 앱으로 */}
+      <section className="relative mt-9 text-center">
+        <BreathingStar size={16} className="absolute -top-2 left-2" delay={0.3} />
+        <BreathingStar size={12} className="absolute right-4 top-6" delay={1.1} />
+        <p className="saju-hand text-[34px] text-[var(--saju-ink)]">당신은, 어떤 별인가요?</p>
+        <p className="mt-3 break-keep text-balance text-[16px] leading-7 text-[var(--saju-ink-dim)]">
+          생년월일만 넣으면 나의 행성과 별 지도를 볼 수 있어요.
         </p>
-        <div className="mt-6">
+        <div className="mt-7">
           <StoreButton href={storeUrl} />
         </div>
       </section>

@@ -1,0 +1,217 @@
+/*
+ * 운명관측소 디자인 시스템 — 웹 이식판 (공유 페이지 /paljaja/s/[code] 전용).
+ *
+ * 단일 출처는 앱이다: saju/mobile/lib/design/
+ *   theme/app_palette.dart(AppPalette.light) · tokens/spacing.dart(AppSpacing)
+ *   tokens/typography.dart(AppTypography) · tokens/stroke.dart(AppStroke) · tokens/motion.dart(AppMotion)
+ * 값을 바꿀 때는 앱을 먼저 바꾸고 여기를 따라 맞춘다.
+ *
+ * 3단 구조: 원시(primitive) → 의미(semantic) → 부품(component).
+ * 부품 규칙은 의미 토큰만, 의미 토큰은 원시 토큰만 참조한다.
+ * 모든 규칙은 페이지 루트 `.saju-share` 아래에서만 걸린다(다른 라우트 영향 없음).
+ */
+
+/* 회사 사이트 헤더(로고)·푸터는 이 페이지에서 숨긴다 — 받는 사람에게는 앱 화면처럼 보여야 한다. */
+body:has(.saju-share) {
+  background: #fbf8f0;
+}
+body:has(.saju-share) > header,
+body:has(.saju-share) > footer {
+  display: none;
+}
+body:has(.saju-share) > main {
+  padding-top: 0;
+}
+
+.saju-share {
+  /* ── 1. 원시 토큰 (AppPalette.light 의 hex 그대로) ───────────────────── */
+  --saju-ivory-50: #fbf8f0;
+  --saju-ivory-25: #fffef9;
+  --saju-white: #ffffff;
+  --saju-tan-300: #d8cfbc;
+  --saju-tan-200: #ece5d6;
+  --saju-ink-900: #0f0d0a;
+  --saju-ink-800: #1a1714;
+  --saju-ink-600: #4d463b;
+  --saju-ink-400: #877e6e;
+  --saju-pen: #111111;
+  --saju-wood: #4fa678;
+  --saju-fire: #d4565a;
+  --saju-earth: #b8863e;
+  --saju-metal: #d4912f;
+  --saju-metal-soft: #e3b454;
+  --saju-water: #5470a8;
+  --saju-cyan: #2ba39a;
+
+  /* 간격 — AppSpacing (8 그리드) */
+  --saju-space-xs: 4px;
+  --saju-space-sm: 8px;
+  --saju-space-md: 14px;
+  --saju-space-lg: 20px;
+  --saju-space-xl: 28px;
+  --saju-space-xxl: 36px;
+  --saju-space-xxxl: 48px;
+  --saju-radius-s: 12px;
+  --saju-radius-m: 20px;
+  --saju-radius-l: 28px;
+
+  /* 선 — AppStroke */
+  --saju-stroke-width: 2px;
+  --saju-stroke-soft: 1.5px;
+
+  /* 움직임 — AppMotion */
+  --saju-dur-twinkle: 2500ms;
+  --saju-dur-bounce: 800ms;
+  --saju-dur-press: 200ms;
+
+  /* ── 2. 의미 토큰 (화면이 쓰는 이름) ─────────────────────────────── */
+  --saju-page: var(--saju-ivory-50); /* bgDarkest — 페이지 종이 */
+  --saju-surface: var(--saju-white); /* surface — 카드 흰 종이 */
+  --saju-surface-alt: var(--saju-ivory-50);
+  --saju-border: var(--saju-tan-300);
+  --saju-border-soft: var(--saju-tan-200);
+  --saju-ink: var(--saju-ink-900); /* textBright — 제목 잉크 */
+  --saju-ink-body: var(--saju-ink-800); /* textPrimary — 본문 */
+  --saju-ink-dim: var(--saju-ink-600); /* textDim — 2차 */
+  --saju-ink-muted: var(--saju-ink-400); /* textMuted — 캡션 */
+  --saju-stroke: var(--saju-pen); /* 손그림 2px 검정 잉크 */
+  --saju-accent: var(--saju-metal); /* HERO 강조 */
+  --saju-observer: var(--saju-cyan); /* 관찰자 라벨 */
+  --saju-grid-dot: color-mix(in srgb, var(--saju-earth) 13%, transparent); /* 점-모눈 */
+
+  /* ── 3. 부품 토큰 ──────────────────────────────────────────────── */
+  --saju-button-fill: color-mix(in srgb, var(--saju-accent) 22%, var(--saju-surface));
+  --saju-button-stroke: var(--saju-accent);
+  --saju-button-label: var(--saju-ink);
+  --saju-chip-fill-mix: 16%;
+  --saju-grid-gap: 22px;
+
+  /* 페이지 바탕 — 필드노트 점-모눈 종이 (GrainOverlay 라이트) */
+  background-color: var(--saju-page);
+  background-image: radial-gradient(circle, var(--saju-grid-dot) 1px, transparent 1.25px);
+  background-size: var(--saju-grid-gap) var(--saju-grid-gap);
+  background-position: calc(var(--saju-grid-gap) / 2) calc(var(--saju-grid-gap) / 2);
+  color: var(--saju-ink-body);
+  font-family: var(--font-gowun-dodum), var(--font-noto-sans-kr), sans-serif;
+}
+
+/* ── 글꼴 역할 (AppTypography) ─────────────────────────────────── */
+/* 손글씨 헤드라인 — Gaegu 700 */
+.saju-share .saju-hand {
+  font-family: var(--font-gaegu), var(--font-noto-sans-kr), cursive;
+  font-weight: 700;
+  line-height: 1.2;
+}
+/* 관찰자 라벨 — Roboto Mono */
+.saju-share .saju-mono {
+  font-family: var(--font-roboto-mono), var(--font-geist-mono), monospace;
+  letter-spacing: 0.04em;
+}
+/* '[관찰 결과]' 같은 관찰자 꼬리표 — monoS + observerCyan */
+.saju-share .saju-tag {
+  font-family: var(--font-roboto-mono), var(--font-geist-mono), monospace;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--saju-observer);
+}
+
+/* ── 버튼 누름 (AsymmetricButton: 0.97 로 살짝 줄어듦) ─────────────── */
+.saju-share .saju-press {
+  transition: transform var(--saju-dur-press) ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.saju-share .saju-press:active {
+  transform: scale(0.97);
+}
+.saju-share .saju-press:focus-visible {
+  outline: 2px dashed var(--saju-observer);
+  outline-offset: 4px;
+  border-radius: var(--saju-radius-m);
+}
+
+/* ── 움직임 ─────────────────────────────────────────────────────── */
+/* BreathingStar — 0.3↔1.0 투명도, 0.7↔1.2 크기, 2.5초 왕복 */
+@keyframes saju-twinkle {
+  from {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+.saju-share .saju-twinkle {
+  transform-origin: center;
+  animation: saju-twinkle var(--saju-dur-twinkle) ease-in-out infinite alternate both;
+}
+
+/* WuxingPlanet(bouncy) — 착지 때 납작해졌다 펴지며 통통 튄다 (0.8초, 포물선) */
+@keyframes saju-bounce {
+  0% {
+    transform: translateY(0) scale(1.19, 0.84);
+  }
+  12% {
+    transform: translateY(calc(var(--saju-lift) * -0.42)) scale(0.96, 1.04);
+  }
+  25% {
+    transform: translateY(calc(var(--saju-lift) * -0.75)) scale(0.96, 1.04);
+  }
+  50% {
+    transform: translateY(calc(var(--saju-lift) * -1)) scale(0.96, 1.04);
+  }
+  75% {
+    transform: translateY(calc(var(--saju-lift) * -0.75)) scale(0.96, 1.04);
+  }
+  88% {
+    transform: translateY(calc(var(--saju-lift) * -0.42)) scale(0.96, 1.04);
+  }
+  100% {
+    transform: translateY(0) scale(1.19, 0.84);
+  }
+}
+.saju-share .saju-bounce {
+  transform-box: view-box;
+  animation: saju-bounce var(--saju-dur-bounce) linear infinite;
+}
+@keyframes saju-bounce-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.6);
+  }
+}
+.saju-share .saju-bounce-shadow {
+  transform-box: view-box;
+  animation: saju-bounce-shadow var(--saju-dur-bounce) ease-in-out infinite;
+}
+/* 눈 깜빡임 — 3.2초마다 한 번 */
+@keyframes saju-blink {
+  0%,
+  95.5% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.12);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+.saju-share .saju-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: saju-blink 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saju-share .saju-bounce,
+  .saju-share .saju-bounce-shadow,
+  .saju-share .saju-blink,
+  .saju-share .saju-twinkle {
+    animation: none;
+  }
+}
