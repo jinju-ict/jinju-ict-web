@@ -2,8 +2,7 @@
  * 운명관측소 공유 링크 — saju 백엔드 공개 API(`GET /share/{code}`) 호출 + 표시용 메타.
  *
  * 서버 컴포넌트에서만 호출한다(브라우저가 API 를 직접 부르지 않음 → CORS 불필요).
- * 응답에는 사주 요약(행성·일간·오행 분포·대표 한 줄·키워드)과 스토어 주소만 온다 —
- * 생년월일시·사주 8글자·풀이 전문·이름은 백엔드가 내려주지 않는다.
+ * 전체 풀이 링크의 본문은 상세 화면의 명시 요청에만 응답한다.
  */
 
 /** 운영 API 주소. 로컬/스테이징은 서버 전용 환경변수 SAJU_API_BASE_URL 로 덮어쓴다. */
@@ -29,9 +28,33 @@ export interface ShareSummary {
   keywords: string[];
 }
 
+export const SHARED_READING_SECTIONS = [
+  ["personality", "성격"],
+  ["wealth", "재물"],
+  ["love", "연애"],
+  ["health", "건강"],
+  ["charm_method", "개운법"],
+] as const;
+
+type ReadingKey = (typeof SHARED_READING_SECTIONS)[number][0];
+
+interface SharedReadingSection {
+  body: string;
+  headline: string | null;
+  deeper: string | null;
+  action: string | null;
+}
+
+export interface SharedReading {
+  sections: Record<ReadingKey, SharedReadingSection>;
+  charmChips: string[];
+  closing: string | null;
+}
+
 export interface SharedSaju {
   summary: ShareSummary;
   storeUrl: string;
+  reading: SharedReading | null;
 }
 
 export interface ElementMeta {
@@ -79,7 +102,7 @@ function apiBaseUrl(): string {
 }
 
 function isElement(value: unknown): value is ShareElement {
-  return typeof value === "string" && value in ELEMENT_META;
+  return typeof value === "string" && Object.hasOwn(ELEMENT_META, value);
 }
 
 function parseSummary(raw: unknown): ShareSummary | null {
@@ -103,6 +126,36 @@ function parseSummary(raw: unknown): ShareSummary | null {
   };
 }
 
+function nonEmptyText(value: unknown): string | null {
+  return typeof value === "string" ? value.trim() || null : null;
+}
+
+function parseReading(raw: unknown): SharedReading | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const reading = raw as Record<string, unknown>;
+  const sections: Partial<SharedReading["sections"]> = {};
+  for (const [key] of SHARED_READING_SECTIONS) {
+    const section = reading[key];
+    if (typeof section !== "object" || section === null) return null;
+    const fields = section as Record<string, unknown>;
+    const body = nonEmptyText(fields.body);
+    if (!body) return null;
+    sections[key] = {
+      body,
+      headline: nonEmptyText(fields.headline),
+      deeper: nonEmptyText(fields.deeper),
+      action: nonEmptyText(fields.action),
+    };
+  }
+  return {
+    sections: sections as SharedReading["sections"],
+    charmChips: Array.isArray(reading.charm_chips)
+      ? reading.charm_chips.filter((chip): chip is string => typeof chip === "string")
+      : [],
+    closing: nonEmptyText(reading.closing),
+  };
+}
+
 function httpUrlOr(value: unknown, fallback: string): string {
   if (typeof value !== "string") return fallback;
   try {
@@ -123,12 +176,18 @@ function httpUrlOr(value: unknown, fallback: string): string {
  */
 export async function fetchSharedSaju(
   code: string,
-  { record, userAgent }: { record: boolean; userAgent?: string | null },
+  { record, userAgent, includeReading = false }: {
+    record: boolean;
+    userAgent?: string | null;
+    includeReading?: boolean;
+  },
 ): Promise<SharedSaju | null> {
   if (!CODE_PATTERN.test(code)) return null;
+  const search = new URLSearchParams({ record: String(record) });
+  if (includeReading) search.set("include_reading", "true");
   try {
     const res = await fetch(
-      `${apiBaseUrl()}/share/${code}?record=${record ? "true" : "false"}`,
+      `${apiBaseUrl()}/share/${code}?${search}`,
       {
         cache: "no-store",
         headers: userAgent ? { "User-Agent": userAgent.slice(0, 512) } : undefined,
@@ -142,6 +201,7 @@ export async function fetchSharedSaju(
     if (!summary) return null;
     return {
       summary,
+      reading: includeReading ? parseReading((body as Record<string, unknown>).reading) : null,
       storeUrl: httpUrlOr((body as Record<string, unknown>).store_url, DEFAULT_STORE_URL),
     };
   } catch {

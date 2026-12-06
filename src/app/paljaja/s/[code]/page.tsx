@@ -15,17 +15,19 @@ import {
   ELEMENT_META,
   ELEMENT_ORDER,
   SHARE_APP_NAME,
+  SHARED_READING_SECTIONS,
   fetchSharedSaju,
   fetchStoreUrl,
   shareHeadline,
   type ShareSummary,
+  type SharedReading,
 } from "@/lib/saju-share";
 
 /**
  * 운명관측소 — 공유받은 사주 요약 페이지. 주소: {SITE_URL}/paljaja/s/{code}
  *
  * 앱에서 "공유하기" 로 발급된 링크를 받은 사람이 설치·로그인 없이 여는 화면.
- * 사주 요약(행성·일간·대표 한 줄·키워드·오행 분포)과 구글플레이 버튼만 보여준다.
+ * 요약 링크는 행성·대표 한 줄·오행 분포를, 전체 링크는 다섯 편의 풀이를 함께 보여준다.
  * 닫혔거나 없는 링크는 구분 없이 같은 안내를 보여준다.
  *
  * 화면은 앱(saju/mobile)의 디자인 시스템과 '관찰 결과'(행성 공개) 화면 구성을 그대로 따른다 —
@@ -112,7 +114,7 @@ function Shell({ children, tag = true }: { children: React.ReactNode; tag?: bool
 function StoreButton({ href }: { href: string }) {
   return (
     <HandDrawnButton href={href} external seed={77}>
-      <span>앱에서 내 별 보러 가기</span>
+      <span>내 별도 알아보기</span>
       <span aria-hidden="true" className="text-[var(--saju-accent)]">
         ›
       </span>
@@ -165,10 +167,72 @@ function EnergyPlanets({ summary }: { summary: ShareSummary }) {
   );
 }
 
+function FullReading({ reading }: { reading: SharedReading }) {
+  return (
+    <section className="mt-9" aria-labelledby="full-reading-title">
+      <h2 id="full-reading-title" className="saju-hand text-[30px] leading-tight text-[var(--saju-ink)]">
+        이 별의 전체 풀이
+      </h2>
+      <nav aria-label="풀이 목차" className="mt-3 flex flex-wrap gap-2">
+        {SHARED_READING_SECTIONS.map(([key, label]) => (
+          <a
+            key={key}
+            href={`#reading-${key}`}
+            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--saju-border)] bg-[var(--saju-surface)] px-3 text-[14px] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+      <div className="mt-4 grid gap-4">
+        {SHARED_READING_SECTIONS.map(([key, label], index) => {
+          const { headline, body, deeper, action } = reading.sections[key];
+          const id = `reading-${key}`;
+          return (
+            <HandDrawnFrame key={key} seed={140 + index} estimate={{ width: 356, height: 350 }}>
+              <section aria-labelledby={id} className="px-4 py-5 sm:px-6">
+                <h3 id={id} className="saju-hand scroll-mt-5 text-[27px] leading-tight text-[var(--saju-ink)]">
+                  {label}
+                </h3>
+                {headline ? (
+                  <p className="saju-hand mt-1 break-keep text-[22px] leading-snug">{headline}</p>
+                ) : null}
+                <p className="mt-3 whitespace-pre-line break-words text-[15px] leading-7">{body}</p>
+                {deeper ? (
+                  <p className="mt-3 whitespace-pre-line break-words text-[15px] leading-7 text-[var(--saju-ink-dim)]">
+                    {deeper}
+                  </p>
+                ) : null}
+                {key === "charm_method" && reading.charmChips.length > 0 ? (
+                  <ul className="mt-3 flex flex-wrap gap-2 text-[14px]">
+                    {reading.charmChips.map((chip, chipIndex) => (
+                      <li key={`${chipIndex}-${chip}`} className="rounded-lg border border-[var(--saju-border)] px-2 py-1">
+                        {chip}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {action ? (
+                  <p className="mt-4 border-l-2 border-[var(--saju-accent)] pl-3 text-[14px] leading-6">
+                    <strong className="mr-2">한 걸음</strong>{action}
+                  </p>
+                ) : null}
+              </section>
+            </HandDrawnFrame>
+          );
+        })}
+      </div>
+      {reading.closing ? (
+        <p className="saju-hand mt-6 text-center text-[23px] leading-snug">{reading.closing}</p>
+      ) : null}
+    </section>
+  );
+}
+
 export default async function SharedSajuPage({ params }: PageProps) {
   const { code } = await params;
   const userAgent = (await headers()).get("user-agent");
-  const shared = await fetchSharedSaju(code, { record: true, userAgent });
+  const shared = await fetchSharedSaju(code, { record: true, userAgent, includeReading: true });
 
   if (!shared) {
     // API 장애 시에도 fetchStoreUrl 이 기본 스토어 주소로 폴백한다.
@@ -176,7 +240,7 @@ export default async function SharedSajuPage({ params }: PageProps) {
     return <ClosedShare storeUrl={storeUrl} />;
   }
 
-  const { summary, storeUrl } = shared;
+  const { summary, storeUrl, reading } = shared;
   const meta = ELEMENT_META[summary.element];
 
   return (
@@ -186,7 +250,7 @@ export default async function SharedSajuPage({ params }: PageProps) {
         <WuxingPlanet element={summary.element} color={meta.color} size={150} face bouncy />
       </div>
       <h1 className="saju-hand mt-3 break-keep text-center text-[36px] leading-tight text-[var(--saju-ink)]">
-        <span style={{ color: meta.color }}>{meta.planet}</span>에서 온 사람
+        <span style={{ color: meta.color }}>{meta.planet}</span>{reading ? "의 별" : "에서 온 사람"}
       </h1>
       {/* 대표 한 줄이 없으면 아래 인용이 이 문구로 대신 채워지므로 겹쳐 보이지 않게 뺀다. */}
       {summary.headline?.trim() ? (
@@ -222,6 +286,8 @@ export default async function SharedSajuPage({ params }: PageProps) {
           ) : null}
         </div>
       </HandDrawnFrame>
+
+      {reading ? <FullReading reading={reading} /> : null}
 
       {/* 나의 에너지 분포 */}
       <section className="mt-9">
