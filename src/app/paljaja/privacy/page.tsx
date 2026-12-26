@@ -7,9 +7,9 @@ import {
 } from "@/components/legal/legal-doc";
 import { SITE_URL } from "@/lib/site";
 
-// 7일 전 공고 (대표님 결정 2026-12-26).
+// 시행일을 2027-01-02에서 앞당겼습니다 (대표님 결정 2026-12-26).
 const ANNOUNCED_ON = "2026-12-26";
-const EFFECTIVE_ON = "2027-01-02";
+const EFFECTIVE_ON = "2026-12-27";
 
 /** "2027-01-20" → "2027년 1월 20일". 형식이 다르면 그대로 보여 준다. */
 function toKoreanDate(iso: string): string {
