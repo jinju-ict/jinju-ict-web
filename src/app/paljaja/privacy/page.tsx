@@ -7,59 +7,8 @@ import {
 } from "@/components/legal/legal-doc";
 import { SITE_URL } from "@/lib/site";
 
-/**
- * 운명관측소 — 개인정보처리방침.
- *
- * 구글 플레이 콘솔 등록 URL: {SITE_URL}/paljaja/privacy
- * ⚠️ 경로(/paljaja/privacy)는 Play Console 에 등록되어 있으므로 변경 금지.
- *    (앱 이름이 팔자상담소 → 운명관측소 로 바뀌었어도 URL 은 그대로 유지)
- *
- * 현행본: 2026-11-27 공고·시행 (신년 업데이트 개정).
- *   - 대표님 결정(2026-11-27): 7일 사전 공고 대신 당일 게시·시행하고 같은 날 앱 1.1.0+14 출시.
- *   - 원문: saju 저장소 docs/legal/2026-11-개인정보처리방침-개정안.md (근거 -변경대조표.md, 공고 -공고문.md).
- *     본문 맨 위 '개정 안내' 상자가 공고문과 같은 내용이다.
- *   - 결제(별가루·Google Play 인앱 결제) 항목 포함 — 대표님 결정 2026-11-26.
- *
- * 제6조 국외 이전 표의 연락처·보유 기간·실행 지역 근거 (2026-11-27 공식 문서 확인):
- *   - Anthropic 보관: "automatically delete inputs and outputs on our backend within 30 days of receipt or
- *     generation", 이용정책 위반으로 자동 분류되면 입력·출력 최대 2년, 법령 준수 예외 —
- *     https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data (2026-07-01 판).
- *     운영 모델 claude-haiku-5-5(saju app/config/settings.py 기본값)는 30일 보관이 필수인 Covered Models
- *     (Fable·Mythos 계열)가 아니다 — https://platform.claude.com/docs/en/manage-claude/api-and-data-retention
- *   - Anthropic 학습: "Anthropic may not train models on Customer Content from Services." —
- *     https://www.anthropic.com/legal/commercial-terms (B항, 2025-06-17 시행). 운영 키는 Max/Ultra 플랜에
- *     연결한 Claude Console 조직에서 발급한 API 키(Console = 상용 API).
- *   - Google 문의처 googlekrsupport@google.com(Google LLC privacy team), 보관(계정 관련 정보는 계정 삭제 시까지,
- *     법적 의무 이행을 위해 상거래관계 종료 후 5년 이상 가능) — https://policies.google.com/privacy/additional?hl=ko&gl=kr
- *     ('한국 거주자를 위한 개인정보 관련 추가 정보', 효력발생일 2026-05-13).
- *   - Vercel 문의처 privacy@vercel.com — https://vercel.com/legal/privacy-policy (2026-06-01 판). 기간을 따로
- *     적지 않고 "minimum necessary period" 라고만 하므로 그 밖의 정보는 'Vercel 정책에 따라' 로 적었다.
- *   - Vercel 런타임 로그 보관 Hobby 1시간 — https://vercel.com/docs/logs/runtime (Limits 표). 팀 요금제 hobby
- *     (2026-11-27 vercel api /v2/teams 확인). ⚠️ 요금제를 올리면(Pro 1일·Observability Plus 30일) 함께 고칠 것.
- *   - Vercel 실행 지역 워싱턴 D.C.(iad1): vercel.ts·next.config.ts 에 regions 설정 없음 → 신규 프로젝트 기본값 iad1
- *     (https://vercel.com/docs/functions/configuring-functions/region). 2026-11-27 Vercel API 로 프로젝트
- *     functionDefaultRegions=["iad1"] 확인, 운영 응답 x-vercel-id "icn1::iad1::…"(전달 거점 서울·실행 워싱턴).
- *     ⚠️ regions 를 바꾸면(예: icn1) 제5조·제6조 Vercel 행을 함께 고칠 것.
- *
- * 본문 근거(개정안 작성 2026-11-26, saju 신년업데이트 워크트리 기준):
- *   - 인증: Google 로그인(google_sign_in) → 백엔드가 Google ID 토큰 검증 후 자체 토큰 발급. Firebase 미사용.
- *   - 서버: Microsoft Azure Container Apps(한국 중부 리전) / DB: Supabase Postgres(AWS 서울 리전).
- *   - 서버 로그: Log Analytics 'saju-logs' (koreacentral, 보관 30일) — 2026-11-15 az CLI 확인.
- *   - AI: Anthropic Claude(Messages API, Anthropic, PBC · 미국) — 2026-11-15 결정·11-17 운영 전환.
- *     생년월일·출생시간·성별 원문과 이메일·Google 프로필 이름은 전송하지 않음. 닉네임(입력 시)·
- *     정밀 관측의 행성 배치 계산값은 전송. 'store=false' 같은 응답 저장 끔 설정 없음 →
- *     보관·학습 약속은 Anthropic 약관·정책으로 확인된 것만 적을 것.
- *     개인정보 문의처 privacy@anthropic.com — anthropic.com/legal/privacy 기준(2026-11-26 확인).
- *   - 결제: Google Play 인앱 결제(in_app_purchase) — 서버 스위치(app_config.paid_features_enabled)로 켬.
- *   - 광고·광고 식별자·Firebase Analytics·외부 오류 수집 SDK: 코드에 없음.
- *   - 앱 내 회원탈퇴 기능 없음 → 이메일 요청 + /paljaja/delete-account 안내 페이지.
- * 서비스 구현이 바뀌면(광고·분석 SDK 도입, 서버/DB 이전 등) 이 문서를 함께 개정할 것.
- */
-
-// ── 공고일·시행일: 이 두 값만 바꾸면 본문 머리·바닥 표기가 함께 바뀐다 ──────────────
-// 형식 "연-월-일"(예: "2026-11-27"). 이번 개정은 공고일 = 시행일 = 앱 1.1.0+14 출시일 (대표님 결정 2026-11-27).
-const ANNOUNCED_ON = "2026-11-27";
-const EFFECTIVE_ON = "2026-11-27";
+const ANNOUNCED_ON = "2026-12-16";
+const EFFECTIVE_ON = "2026-12-17";
 
 /** "2027-01-20" → "2027년 1월 20일". 형식이 다르면 그대로 보여 준다. */
 function toKoreanDate(iso: string): string {
@@ -109,8 +58,6 @@ export default function PaljajaPrivacyPage() {
         </>
       }
     >
-      {/* 개정 안내 = saju docs/legal/2026-11-개인정보처리방침-공고문.md 본문. 별도 공지 페이지가 없어 방침 맨 위에 둔다.
-          다음 개정 때 이 상자는 새 안내로 바꾸고, 이번 내용은 제12조 이력 줄로만 남긴다. */}
       <section
         aria-label="개인정보처리방침 개정 안내"
         className="rounded-sm border border-border bg-muted/40 px-4 py-3 text-sm leading-7 text-foreground/90 sm:text-[15px]"
@@ -119,43 +66,21 @@ export default function PaljajaPrivacyPage() {
           개인정보처리방침 개정 안내 ({ANNOUNCED_DATE} 공고 · {EFFECTIVE_DATE} 시행)
         </p>
         <p className="mt-1.5">
-          새해 업데이트로 새 기능이 더해지면서, 그 기능에서 다루는 정보를 알기 쉽게 알려
-          드리고자 개인정보처리방침을 고쳤습니다. 주요 변경 내용은 다음과 같습니다.
-        </p>
-        <Items>
-          <li>
-            앱 안에서 부를 이름으로 쓰는 닉네임(선택)을 처리 항목에 더했습니다. 입력하지
-            않아도 이용할 수 있고, 내 별 정보 화면에서 언제든 바꾸거나 지울 수 있습니다.
-          </li>
-          <li>
-            새 기능에서 다루는 정보를 더했습니다: 태어난 시각 맞추기·과거 확인 질문의 답, 내
-            별 정보를 고친 기록, 정밀 관측 결과, 공유 링크와 그 열람 기록, 웹 ‘내 행성
-            찾기’ 조회 정보(입력한 생년월일은 저장하지 않습니다), 별가루를 충전하는 경우의
-            구매 정보.
-          </li>
-          <li>
-            AI 풀이·이야기 답변을 만드는 Anthropic(미국)으로 보내는 정보에 닉네임(입력 시)과
-            정밀 관측의 행성 배치 계산값을 더했습니다. (AI 처리 업체 표기는 2026년 11월
-            26일에 이미 바로잡았습니다.)
-          </li>
-          <li>
-            처리 위탁·국외 이전에 Google Play 인앱 결제(Google)와 웹사이트 운영(Vercel,
-            미국)을 더하고, 국외로 이전받는 업체별 개인정보 문의처와 보유·이용 기간을 함께
-            적었습니다.
-          </li>
-        </Items>
-        <p className="mt-1.5">
-          궁금한 점은 제11조의 문의처(teobaek830@gmail.com)로 문의해 주세요.
+          Apple 로그인, 기기 알림과 AI 처리 절차, 공유 범위, 계정 삭제 뒤 남는 정보와
+          재가입 제한에 관한 안내를 추가했습니다. 이미 제공 중인 기능의 처리 방식도 구체화했습니다.
+          시행 전까지 적용되는{" "}
+          <a className="underline" href="/paljaja/privacy/2026-11-27">2026년 11월 27일판</a>도 확인할 수 있습니다.
         </p>
       </section>
-
       <LegalArticle no={1} title="개인정보의 처리 목적">
         <p>개발자는 다음의 목적을 위하여 필요한 최소한의 개인정보를 처리합니다.</p>
         <div className="space-y-4">
           <div>
             <Heading>1. 회원 식별 및 관리</Heading>
             <Items>
-              <li>Google 계정을 통한 로그인 및 이용자 식별</li>
+              <li>Google 또는 Apple 계정을 통한 로그인 및 이용자 식별</li>
+              <li>재가입 제한 기간 동안 같은 로그인 계정의 반복 가입 방지</li>
+              <li>이용자가 신고한 AI 답변의 안전성 검토 및 이용자 보호</li>
               <li>로그인 전 이용 내역을 로그인한 계정으로 이어 주기</li>
               <li>부정 이용 방지 및 기능별 이용 횟수 제한 관리</li>
             </Items>
@@ -171,7 +96,7 @@ export default function PaljajaPrivacyPage() {
               <li>태어난 시각을 모르는 이용자의 태어난 시각 맞추기</li>
               <li>내 별 정보 고치기(입력 정보 정정) 및 고친 기록 관리</li>
               <li>행성 배치를 함께 살펴보는 정밀 관측 제공</li>
-              <li>풀이 요약을 다른 사람에게 보여 주는 공유 링크 제공</li>
+              <li>이용자가 선택한 풀이의 요약 또는 전체 내용을 공유하는 링크 제공</li>
               <li>생성된 풀이 결과의 저장 및 다시 보기</li>
               <li>별가루 충전·사용·환불 처리 및 구매 확인</li>
               <li>웹 ‘내 행성 찾기’ 결과 제공</li>
@@ -189,10 +114,10 @@ export default function PaljajaPrivacyPage() {
           </div>
         </div>
       </LegalArticle>
-
       <LegalArticle no={2} title="처리하는 개인정보의 항목">
         <p>개발자는 다음과 같은 개인정보를 처리합니다.</p>
-        <table className="w-full border-collapse text-xs leading-6 sm:text-sm">
+        <div className="overflow-x-auto break-words [overflow-wrap:anywhere]">
+        <table className="w-full min-w-[34rem] border-collapse text-xs leading-6 sm:text-sm">
           <thead>
             <tr>
               <LegalTh>구분</LegalTh>
@@ -204,8 +129,7 @@ export default function PaljajaPrivacyPage() {
             <tr>
               <LegalTd>회원 정보</LegalTd>
               <LegalTd>
-                Google 계정 고유 식별자, 이메일 주소, Google 프로필 이름, 서비스 내부 회원
-                식별자
+                로그인 제공자(Google 또는 Apple), 제공자의 계정 식별자, 제공된 이메일 주소와 이름, 서비스 내부 회원 식별자. Apple에서 이메일 가리기를 선택하면 중계 이메일 주소를 전달받을 수 있습니다.
               </LegalTd>
               <LegalTd>로그인 및 회원 식별</LegalTd>
             </tr>
@@ -255,7 +179,7 @@ export default function PaljajaPrivacyPage() {
               <LegalTd>이야기(AI 상담) 정보</LegalTd>
               <LegalTd>
                 이야기 분야, 이용자가 입력한 질문 내용, AI 답변 내용, 이야기 일시, (제공 시)
-                대화를 정리한 리포트
+                대화를 정리한 리포트, 웹 검색이 사용된 경우 검색 결과의 출처 제목과 주소
               </LegalTd>
               <LegalTd>이야기 제공 및 대화 기록 관리</LegalTd>
             </tr>
@@ -270,7 +194,7 @@ export default function PaljajaPrivacyPage() {
             <tr>
               <LegalTd>공유 정보</LegalTd>
               <LegalTd>
-                공유 링크 주소, 공유 요약(오행 행성·오행 분포·대표 한 줄·키워드), 공유 링크
+                공유 링크 주소, 공유 요약(오행 행성·오행 분포·대표 한 줄·키워드), 선택한 경우 전체 풀이, 공유 링크
                 열람 일시와 열람한 브라우저 정보(User-Agent)
               </LegalTd>
               <LegalTd>공유 페이지 제공 및 공유 이용 통계</LegalTd>
@@ -287,10 +211,20 @@ export default function PaljajaPrivacyPage() {
               </LegalTd>
             </tr>
             <tr>
+              <LegalTd>답변 신고 시</LegalTd>
+              <LegalTd>신고한 계정, 답변 식별자, 사유 및 접수 일시</LegalTd>
+              <LegalTd>신고한 답변 확인과 처리</LegalTd>
+            </tr>
+            <tr>
+              <LegalTd>선택 알림</LegalTd>
+              <LegalTd>기기 등록 토큰, 앱 설치 식별자, 회원 연결 정보, 알림 설정과 발송일, 알림의 맞춤 문구 및 이야기로 연결하기 위한 대화 식별자</LegalTd>
+              <LegalTd>아침 날씨와 이야기 알림 발송</LegalTd>
+            </tr>
+            <tr>
               <LegalTd>서비스 이용 기록</LegalTd>
               <LegalTd>
                 화면 진입, 기능 이용, 오류 발생 등 앱 내 이용 이벤트와 그 발생 일시, 기능별
-                무료 이용 횟수 확인을 위한 이용 내역
+                무료 이용 횟수 확인을 위한 이용 내역. iPhone 무료판은 선택적인 화면 행동 분석을 전송하지 않으며, 공유 링크 발급과 이용 한도 등 서비스 운영 기록은 남습니다.
               </LegalTd>
               <LegalTd>이용 통계 분석, 무료 횟수 관리 및 서비스 개선</LegalTd>
             </tr>
@@ -321,6 +255,7 @@ export default function PaljajaPrivacyPage() {
             </tr>
           </tbody>
         </table>
+        </div>
         <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
           <li>
             서비스 이용 기록에는 생년월일·출생 도시 등 사주 정보의 원문을 포함하지
@@ -345,9 +280,8 @@ export default function PaljajaPrivacyPage() {
             정보입니다.
           </li>
           <li>
-            공유 링크를 받은 사람에게는 공유 요약만 보이며, 생년월일·출생시간·사주
-            8글자·풀이 전문·이름은 보이지 않습니다. 공유 링크 열람 기록에는 IP 주소를
-            저장하지 않습니다.
+            공유 링크를 받은 사람은 이용자가 선택한 요약 또는 전체 풀이를 볼 수 있습니다.
+            공유를 중지하면 해당 링크로 더 이상 열람할 수 없습니다.
           </li>
           <li>
             두 별(궁합) 기능을 이용하는 경우, 이용자는 상대방의 정보를 상대방이 동의한
@@ -369,7 +303,6 @@ export default function PaljajaPrivacyPage() {
           </li>
         </ul>
       </LegalArticle>
-
       <LegalArticle no={3} title="개인정보의 보유 및 이용기간">
         <p>
           개발자는 개인정보를 처리 목적이 달성될 때까지 보유하며, 항목별 보유기간은
@@ -380,15 +313,13 @@ export default function PaljajaPrivacyPage() {
             <Heading>
               1. 회원 정보, 사주 정보(닉네임 포함), 내 별 정보 고친 기록, 태어난 시각
               맞추기·과거 확인 질문 정보, 두 별 상대방 정보, 이야기 정보, 풀이 결과(정밀
-              관측 포함), 공유 정보, 서비스 이용 기록
+              관측 포함), 공유 정보, 서비스 이용 기록, 신고·알림 정보
             </Heading>
             <Items>
-              <li>회원 탈퇴(계정 삭제) 시까지</li>
-              {/* 법무 확인: 닉네임을 지워도 옛 값이 고친 기록(이전 버전 행)·옛 풀이 본문에 남는다 —
-                  '탈퇴 시까지 보관 + 요청 시 삭제'로 충분한지 (대조표 3장 4번) */}
+              <li>이 정보는 계정 삭제 시까지 보유합니다. 탈퇴 후 남는 기록은 제4조에서 안내합니다.</li>
               <li>
                 닉네임 등 내 별 정보를 바꾸거나 지우면 화면과 이후 풀이에는 새 값만
-                쓰입니다. 다만 고치기 전의 값은 고친 기록으로 회원 탈퇴 시까지 보관됩니다.
+                쓰입니다. 다만 고치기 전의 값은 고친 기록에 남을 수 있습니다.
                 고치기 전 기록의 삭제를 원하시면 제11조의 문의처로 요청하실 수 있습니다.
               </li>
             </Items>
@@ -406,8 +337,6 @@ export default function PaljajaPrivacyPage() {
                 입력한 생년월일·양력/음력 구분·태어난 시각: 저장하지 않음 (결과를 만든 뒤
                 즉시 파기)
               </li>
-              {/* 확인 필요: IP 키가 메모리에서 지워지는 시점(rate_limit._prune — 1시간 창이 지나도
-                  키는 5만 개 초과·재시작 때까지 남음). "1시간 뒤 파기"로 쓰려면 코드 보완 먼저. */}
               <li>
                 접속 IP 주소: 조회 횟수 제한에 필요한 동안 서버 메모리에서만 쓰고,
                 데이터베이스에 저장하지 않음
@@ -419,8 +348,6 @@ export default function PaljajaPrivacyPage() {
             </Items>
           </div>
           <div>
-            {/* 법무 확인: 전자상거래법 보존 기간·탈퇴 후 분리 보관 방식 (대조표 3장 9번).
-                코드가 이 문구대로 탈퇴 후에도 결제 기록을 남기는지 게시 전 확인(대조표 4장 1번). */}
             <Heading>4. 별가루 이용 정보 중 법령상 보존 대상</Heading>
             <Items>
               <li>
@@ -439,7 +366,6 @@ export default function PaljajaPrivacyPage() {
           </div>
         </div>
       </LegalArticle>
-
       <LegalArticle no={4} title="회원 탈퇴 및 개인정보 삭제 요청">
         <p>
           이용자는 언제든지 회원 탈퇴(계정 및 관련 데이터 삭제)를 요청할 수 있습니다.
@@ -454,17 +380,26 @@ export default function PaljajaPrivacyPage() {
         </p>
         <ul className="list-disc space-y-1 pl-5 text-foreground/80">
           <li>
-            요청 시 서비스에 로그인한 Google 계정 이메일을 기재해 주시면, 본인 확인 후
-            지체 없이 처리합니다.
+            앱에서 홈 → 내 별 정보 · 고치기 → 계정 삭제를 선택하거나 제11조의 이메일로
+            로그인 방법과 등록된 이메일 주소를 보내 주세요. 본인 확인 후 처리합니다.
           </li>
           <li>
-            계정이 삭제되면 해당 계정에 연결된 사주 정보(닉네임 포함), 내 별 정보 고친
-            기록, 태어난 시각 맞추기·과거 확인 질문 정보, 두 별 상대방 정보, 이야기 기록,
-            풀이 결과(정밀 관측 포함), 공유 링크와 그 열람 기록, 서비스 이용 기록이 함께
-            삭제됩니다.
+            로그인 식별자, 이메일 주소, 표시 이름, 닉네임, 직접 입력한 출생 도시명과
+            알림 기기 토큰, 이야기 대화 본문을 삭제하고 기존 로그인 세션을 종료합니다.
+          </li>
+          <li>
+            반복 탈퇴와 가입으로 무료 이용 한도를 우회하는 행위를 방지하기 위해
+            같은 로그인 계정의 재가입을 365일간 제한합니다. 이를 위해 로그인 제공자, 계정 식별자의 SHA-256 해시값,
+            탈퇴일과 재가입 가능일을 별도로 기록합니다. 제한은 365일이 되는 시점에 자동으로 풀립니다.
+            해시값은 같은 로그인 계정인지를 대조하는 데만 씁니다. 제한이 끝나면 정리 작업에서 파기합니다.
+            임시 계정과 심사용 계정은 제외합니다. 제한이나 보관에 이의가 있으면 제11조의 이메일로 처리를 요청할 수 있습니다.
+          </li>
+          <li>
+            생년월일시, 출생 좌표와 시간대, 성별, 직업과 관계 정보, 사주 원국과 고친 기록,
+            과거 질문의 답변과 메모, 기존 풀이, 활동 기록, 알림 설정, 공유 내용과 신고 기록은
+            계정 삭제 시 함께 삭제합니다.
           </li>
           <li>계정이 삭제되면 그동안 만든 공유 링크도 닫혀 더 이상 열리지 않습니다.</li>
-          {/* 법무 확인: 쓰지 않은 유료 별가루의 환불 안내(이용약관 청약철회 조항과 함께). */}
           <li>
             별가루 이용 정보 중 제3조 4호의 법령상 보존 대상은 정해진 기간 동안 분리
             보관한 뒤 삭제합니다. 회원 탈퇴 시 남은 별가루는 소멸합니다.
@@ -487,23 +422,30 @@ export default function PaljajaPrivacyPage() {
           </li>
         </ul>
       </LegalArticle>
-
-      <LegalArticle no={5} title="개인정보의 제3자 제공 및 처리위탁">
+      <LegalArticle no={5} title="개인정보의 처리위탁과 외부 서비스 이용">
         <p>
-          개발자는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 서비스 제공을
-          위하여 다음과 같이 개인정보 처리 업무를 외부 업체에 위탁하고 있습니다.
+          Apple 로그인에는 Apple의 인증 서비스가 사용됩니다. 선택한 알림을 전달할 때
+          Google Firebase Cloud Messaging과 Apple 푸시 알림 서비스를 사용합니다.
+          이야기에서 웹 정보가 필요한 경우 질문을 바탕으로 만든 검색어를 외부 검색 서비스 Tavily에 보낼 수 있습니다.
+          검색 출처 제목과 주소는 대화에 저장될 수 있습니다.
+          iPhone에서 홈 → 내 별 정보 · 고치기 → AI 정보 제공을 열면 이 기기의 새 AI 요청에 대한 동의를 철회할 수 있습니다.
+          철회하면 이 기기의 알림 등록도 해제합니다. 연결이 끊겨 해제하지 못하면 앱에 다시 접속할 때 재시도합니다.
+          다른 기기의 알림은 해당 기기에서 각각 해제해 주세요.
         </p>
-        <table className="w-full border-collapse text-xs leading-6 sm:text-sm">
+        <p>
+          인증과 결제는 선택한 플랫폼의 약관과 개인정보처리방침도 적용됩니다.
+          아래 업체별 처리 내용은 기능에 따라 달라집니다. iPhone 무료 버전에서는 결제를 요청하지 않습니다.
+        </p>
+        <div className="overflow-x-auto break-words [overflow-wrap:anywhere]">
+        <table className="w-full min-w-[34rem] border-collapse text-xs leading-6 sm:text-sm">
           <thead>
             <tr>
-              <LegalTh>수탁자</LegalTh>
-              <LegalTh>위탁 업무</LegalTh>
+              <LegalTh>업체</LegalTh>
+              <LegalTh>처리 업무</LegalTh>
               <LegalTh>처리 항목</LegalTh>
             </tr>
           </thead>
           <tbody>
-            {/* 법무 확인: Google Play 결제에서 Google 을 수탁자로 적을지, 별도 처리자(플랫폼
-                사업자)로 안내할지 (대조표 3장 7번). */}
             <tr>
               <LegalTd>Google LLC</LegalTd>
               <LegalTd>
@@ -516,6 +458,21 @@ export default function PaljajaPrivacyPage() {
                 <br />
                 구매 정보, 서비스 내부 회원 식별자
               </LegalTd>
+            </tr>
+            <tr>
+              <LegalTd>Apple Inc.</LegalTd>
+              <LegalTd>Apple 계정 인증과 iPhone 알림 전달</LegalTd>
+              <LegalTd>로그인 인증 정보, 기기 토큰과 알림 내용</LegalTd>
+            </tr>
+            <tr>
+              <LegalTd>Google LLC (Firebase)</LegalTd>
+              <LegalTd>앱 설치 구분과 푸시 알림 전달</LegalTd>
+              <LegalTd>설치 식별자, 기기 토큰과 알림 내용</LegalTd>
+            </tr>
+            <tr>
+              <LegalTd>AlphaAI Technologies Inc. (Tavily)</LegalTd>
+              <LegalTd>이야기에서 필요한 공개 웹 정보 검색</LegalTd>
+              <LegalTd>질문의 내용을 바탕으로 만든 검색어</LegalTd>
             </tr>
             <tr>
               <LegalTd>Microsoft Corporation</LegalTd>
@@ -532,21 +489,19 @@ export default function PaljajaPrivacyPage() {
               <LegalTd>AI 풀이·정밀 관측·이야기 답변 생성</LegalTd>
               <LegalTd>제6조에 기재된 항목</LegalTd>
             </tr>
-            {/* 실행 지역(iad1)·로그 보관(Hobby 1시간)은 파일 머리 주석의 근거로 확인(2026-11-27).
-                법무 확인: Vercel 을 위탁·국외 이전으로 함께 적는 방식이 맞는지 (대조표 3장 8번). */}
             <tr>
               <LegalTd>Vercel Inc.</LegalTd>
               <LegalTd>
                 웹사이트(개인정보처리방침·공유 페이지·웹 ‘내 행성 찾기’) 운영
               </LegalTd>
               <LegalTd>
-                웹 접속 정보, 웹 ‘내 행성 찾기’ 입력값(전달만 하고 저장하지 않음)
+                웹 접속 정보, 공유 링크와 공유한 풀이, 웹 ‘내 행성 찾기’ 입력값(전달만 하고 저장하지 않음)
               </LegalTd>
             </tr>
           </tbody>
         </table>
+        </div>
       </LegalArticle>
-
       <LegalArticle no={6} title="개인정보의 국외 이전">
         <p>
           서비스의 서버는 Microsoft Azure 한국 중부(서울) 리전에서, 데이터베이스는
@@ -555,8 +510,14 @@ export default function PaljajaPrivacyPage() {
           정보가 국외로 전송되며, 클라우드 서비스의 인증·운영 과정에서 정보가 국외에서
           처리될 수 있습니다.
         </p>
-        {/* 법무 확인: 국외 이전 공개 항목 범위(연락처·보유 기간 열)와 법적 근거 (대조표 3장 5번). */}
-        <table className="w-full border-collapse text-xs leading-6 sm:text-sm">
+        <p>
+          요청하신 기능을 제공하는 계약의 이행에 필요한 국외 처리위탁·보관은
+          「개인정보 보호법」 제28조의8 제1항 제3호 가목에 따라 아래와 같이 공개합니다.
+          iPhone에서는 맞춤 풀이와 이야기 기능을 처음 사용할 때 외부 AI 정보 제공 여부를 직접 선택합니다.
+          계정 인증·알림·검색 등 각 기능의 이용을 중단하는 방법은 표 아래에 안내합니다.
+        </p>
+        <div className="overflow-x-auto break-words [overflow-wrap:anywhere]">
+        <table className="w-full min-w-[34rem] border-collapse text-xs leading-6 sm:text-sm">
           <thead>
             <tr>
               <LegalTh>이전받는 자 (연락처)</LegalTh>
@@ -573,19 +534,19 @@ export default function PaljajaPrivacyPage() {
                 <br />
                 (개인정보 문의: privacy@anthropic.com)
               </LegalTd>
-              <LegalTd>미국</LegalTd>
+              <LegalTd>기본 저장 지역은 미국입니다. 요청 처리에는 미국, 유럽, 아시아, 호주의 일부 지역을 이용할 수 있습니다.</LegalTd>
               <LegalTd>
                 사주 원국 계산값(8글자·일간·오행·십신·납음 등), 운세 계산값, (입력 시)
                 닉네임·직업·연애·결혼 상태, 두 별 관계 유형 및 궁합 계산값, 이야기 분야,
-                이야기 질문 내용 및 최근 대화 내용, (정밀 관측 이용 시) 행성 배치
+                이야기 질문과 최근 대화, 웹 검색을 한 경우 결과의 제목·주소·일부 내용, (정밀 관측 이용 시) 행성 배치
                 계산값(행성의 자리, 인생 시기와 그 시작 나이 등)
               </LegalTd>
               <LegalTd>
-                AI 풀이·정밀 관측·이야기 답변 생성 / 해당 기능 이용 시마다 / 암호화된
+                AI 풀이와 이야기 답변 생성 / 요청 시와 신청한 아침 날씨를 미리 생성할 때 / 암호화된
                 네트워크(HTTPS)를 통한 API 전송
               </LegalTd>
               <LegalTd>
-                받은 날 또는 생성된 날부터 30일 이내 자동 삭제 (예외는 아래 안내 참고)
+                통상 입력·출력 후 30일 이내 삭제합니다. 예외는 아래와 같습니다.
               </LegalTd>
             </tr>
             <tr>
@@ -611,45 +572,76 @@ export default function PaljajaPrivacyPage() {
               </LegalTd>
             </tr>
             <tr>
+              <LegalTd>Apple Inc. <a className="underline" href="https://www.apple.com/legal/privacy/contact/">개인정보 문의</a></LegalTd>
+              <LegalTd>미국, 유럽연합 회원국, 영국 등 Apple 서비스 운영 국가</LegalTd>
+              <LegalTd>Apple 인증 요청과 계정 연결 정보, 알림 기기 토큰, 맞춤 알림 문구와 해당 대화 식별자</LegalTd>
+              <LegalTd>로그인이나 본인 확인 시 Apple 인증 통신, 기기 등록·알림 발송 시 암호화된 푸시 통신</LegalTd>
+              <LegalTd>인증·전달에 필요한 기간과 법령상 의무 기간 동안 처리합니다. 계정 연결은 Apple 설정에서도 해제할 수 있습니다.</LegalTd>
+            </tr>
+            <tr>
+              <LegalTd>Google LLC (Firebase) <a className="underline" href="https://firebase.google.com/support/privacy/">처리 안내와 문의</a></LegalTd>
+              <LegalTd>미국 등 Google 데이터센터 운영 국가</LegalTd>
+              <LegalTd>설치 식별자, 등록 토큰, 기기 정보, 맞춤 알림 문구와 해당 대화 식별자</LegalTd>
+              <LegalTd>앱의 알림 등록 및 메시지 전달 시 암호화된 네트워크를 이용합니다.</LegalTd>
+              <LegalTd>설치 식별자는 별도 삭제 요청이 있을 때까지 유지되고 요청 후 180일 이내에 백업까지 삭제됩니다. 알림 토큰 해제만으로 설치 식별자가 삭제되지는 않습니다.</LegalTd>
+            </tr>
+            <tr>
+              <LegalTd>AlphaAI Technologies Inc. (Tavily) <a className="underline" href="mailto:support@tavily.com">support@tavily.com</a></LegalTd>
+              <LegalTd>미국 등 검색 서비스 운영 국가</LegalTd>
+              <LegalTd>질문에서 생성한 웹 검색어</LegalTd>
+              <LegalTd>이야기에서 공개 웹 정보가 필요할 때 HTTPS로 전송합니다. 검색 제공업체에 질의가 전달될 수 있습니다.</LegalTd>
+              <LegalTd>검색 서비스의 제공·개선에 필요한 기간과 법령상 보존 기간에 따릅니다. 일률적인 보유 일수는 공표되어 있지 않습니다.</LegalTd>
+            </tr>
+            <tr>
               <LegalTd>
                 Vercel Inc.
                 <br />
                 (개인정보 문의: privacy@vercel.com)
               </LegalTd>
-              <LegalTd>미국 (웹 서버 실행 지역: 워싱턴 D.C.)</LegalTd>
-              <LegalTd>웹 접속 정보, 웹 ‘내 행성 찾기’ 입력값</LegalTd>
+              <LegalTd>미국 등 Vercel의 서비스 운영 지역</LegalTd>
+              <LegalTd>웹 접속 정보, 공유 링크와 공유한 풀이, 웹 ‘내 행성 찾기’ 입력값</LegalTd>
               <LegalTd>
                 웹 페이지 제공 / 웹 이용 시마다 / 암호화된 네트워크(HTTPS)를 통한 전송
               </LegalTd>
               <LegalTd>
-                웹 서버 실행 기록(런타임 로그)은 1시간 보관, 그 밖의 정보는 Vercel의 정책에
+                웹 서버 실행 기록은 요금제별 보관 기간에 따라 처리하며 그 밖의 정보는 Vercel의 정책에
                 따라 처리·보관 (웹 ‘내 행성 찾기’ 입력값은 전달만 하고 저장하지 않음)
               </LegalTd>
             </tr>
           </tbody>
         </table>
+        </div>
         <ul className="list-disc space-y-1 pl-5 text-foreground/80">
           <li>
-            Anthropic으로는 생년월일·출생시간·성별의 원문, 이메일 주소, Google 프로필
-            이름을 전송하지 않습니다. 다만 이용자가 입력한 닉네임과 이야기 질문 내용은
-            그대로 전송됩니다.
+            Anthropic에 생년월일시로 계산한 사주와 행성 배치, 닉네임, 직업과 관계 정보,
+            질문과 대화 등 풀이에 필요한 정보를 보냅니다. 질문에 직접 적은 정보도
+            함께 전송되므로 개인을 알아볼 수 있는 정보는 입력하지 마세요.
           </li>
-          {/* 근거: 파일 머리 주석의 Anthropic 상용 약관 B항(학습 금지)·Privacy Center 보관 안내(30일·최대 2년).
-              Anthropic 이 정책을 바꾸면 이 줄과 표의 보유 기간 칸을 함께 고칠 것. */}
           <li>
             Anthropic의 상용 API 약관에 따라 전송된 정보는 AI 모델 학습에 쓰이지 않으며,
             Anthropic의 데이터 보관 정책에 따라 받은 날 또는 생성된 날부터 30일 이내에 자동
             삭제됩니다. 다만 Anthropic의 이용정책 위반 여부 검토 대상으로 자동 분류된 경우
-            최대 2년, 법령상 보관이 필요한 경우 그 기간 동안 보관될 수 있습니다.
+            입력과 출력은 최대 2년, 안전성 분류 점수는 최대 7년 보관될 수 있습니다.
+            법령상 의무나 별도 보관 약정이 있는 경우 해당 기간을 따릅니다.
           </li>
           <li>
-            국외 이전을 원하지 않는 경우 AI 풀이·이야기 기능 이용을 중단하거나 회원 탈퇴를
+            검색어에 본인이나 다른 사람을 알아볼 수 있는 정보, 건강 정보 등 민감한 정보나 아동의 정보를 적지 마세요.
+            검색 정보는 <a className="underline" href="https://www.tavily.com/privacy">Tavily의 방침</a>에 따라 서비스 개선에 사용될 수 있습니다.
+            검색 전송을 원하지 않으면 이야기에 웹 검색이 필요한 질문을 입력하지 않거나 이야기 기능을 사용하지 마세요.
+          </li>
+          <li>
+            선택한 계정 인증을 이용하지 않으면 해당 방식으로 로그인할 수 없습니다. 알림은 앱과 기기 설정에서 해제할 수 있으며 이후 알림을 받지 않습니다.
+            웹으로의 이전을 원하지 않으면 공유 링크를 만들거나 열지 말고 웹 ‘내 행성 찾기’를 이용하지 마세요.
+            제11조의 문의처를 통해 이전 중단과 삭제를 요청할 수 있습니다.
+          </li>
+          <li>
+            iPhone에서 AI 정보 제공을 허용하지 않아도 기본 행성과 오행 분포를 확인할 수 있습니다.
+            AI 처리에 따른 국외 이전을 원하지 않는 경우 AI 풀이·이야기 기능 이용을 중단하거나 회원 탈퇴를
             요청할 수 있습니다. 이 경우 AI 기반 풀이·정밀 관측·이야기 기능을 이용할 수
             없습니다. 닉네임을 비워 두면 닉네임은 전송되지 않습니다.
           </li>
         </ul>
       </LegalArticle>
-
       <LegalArticle no={7} title="개인정보의 파기 절차 및 방법">
         <p>
           개발자는 개인정보의 보유기간이 경과하거나 처리 목적이 달성된 경우 지체 없이
@@ -667,7 +659,6 @@ export default function PaljajaPrivacyPage() {
           </li>
         </ul>
       </LegalArticle>
-
       <LegalArticle no={8} title="이용자의 권리와 행사 방법">
         <p>이용자는 언제든지 다음의 권리를 행사할 수 있습니다.</p>
         <ul className="list-disc space-y-1 pl-5 text-foreground/80">
@@ -683,31 +674,27 @@ export default function PaljajaPrivacyPage() {
           앱의 내 별 정보 화면에서 직접 고칠 수도 있습니다.
         </p>
       </LegalArticle>
-
       <LegalArticle no={9} title="개인정보의 안전성 확보조치">
         <p>개발자는 개인정보 보호를 위하여 다음과 같은 조치를 시행합니다.</p>
         <ul className="list-disc space-y-1 pl-5 text-foreground/80">
           <li>앱과 서버 간 HTTPS 기반 암호화 통신</li>
-          <li>Google 로그인 토큰의 서버 측 검증 및 자체 인증 토큰 발급</li>
+          <li>Google 또는 Apple 로그인 토큰의 서버 측 검증 및 자체 인증 토큰 발급</li>
           <li>기기 내 로그인 정보의 보안 저장소 보관</li>
           <li>데이터베이스 및 서버 접근 권한 최소화</li>
           <li>API 키 등 인증 정보의 서버 측 분리 보관</li>
         </ul>
       </LegalArticle>
-
       <LegalArticle no={10} title="아동의 개인정보">
         <p>
           본 서비스는 만 14세 미만 아동을 대상으로 하지 않습니다. 만 14세 미만 아동의
           개인정보가 수집된 사실이 확인되는 경우 해당 정보는 지체 없이 삭제합니다.
         </p>
       </LegalArticle>
-
       <LegalArticle no={11} title="개인정보 보호책임자">
         <p>
           개발자는 개인정보 처리에 관한 업무를 총괄하기 위하여 아래와 같이 개인정보
           보호책임자를 지정합니다.
         </p>
-        {/* 법무 확인: 사업자 등록 후 상호·대표자·개인정보 보호책임자 성명 반영 여부 (대조표 3장 11번). */}
         <div className="rounded-sm border border-border bg-muted/40 px-4 py-3">
           <p className="font-semibold text-foreground">개발자</p>
           <ul className="mt-1.5 list-disc space-y-1 pl-5 text-foreground/80">
@@ -728,7 +715,6 @@ export default function PaljajaPrivacyPage() {
           통해 접수하실 수 있습니다.
         </p>
       </LegalArticle>
-
       <LegalArticle no={12} title="개인정보처리방침의 변경">
         <p>
           본 개인정보처리방침은 관련 법령 또는 서비스의 변경사항을 반영하기 위하여
@@ -737,11 +723,11 @@ export default function PaljajaPrivacyPage() {
         </p>
         <ul className="list-disc space-y-1 pl-5 text-foreground/80">
           <li>
-            현재 개인정보처리방침: 2026년 11월 27일 공고·시행 — 닉네임(선택)과 새 기능(태어난
+            <a className="underline" href="/paljaja/privacy/2026-11-27">2026년 11월 27일 공고·시행본</a> — 닉네임(선택)과 새 기능(태어난
             시각 맞추기·과거 확인 질문, 내 별 정보 고친 기록, 정밀 관측, 공유 링크, 웹 ‘내
             행성 찾기’)의 처리 정보, 별가루 구매 정보 추가 / Anthropic 전송 항목에 닉네임·행성
             배치 계산값 추가 / 위탁·국외 이전에 Google Play 결제·Vercel 추가, 업체별 문의처와
-            보유·이용 기간 기재 (본문 맨 위 ‘개정 안내’ 참고)
+            보유·이용 기간 기재
           </li>
           <li>
             이전 개인정보처리방침: 2026년 11월 15일 공고·시행 (2026년 11월 26일 AI 처리
@@ -752,6 +738,9 @@ export default function PaljajaPrivacyPage() {
           </li>
         </ul>
       </LegalArticle>
+      <p className="mt-8 text-sm">
+        <a className="underline" href="/paljaja/support#credits">앱 자료 출처와 오픈소스 라이선스</a>
+      </p>
     </LegalDoc>
   );
 }

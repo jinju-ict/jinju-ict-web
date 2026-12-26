@@ -2,27 +2,14 @@ import type { Metadata } from "next";
 import { LegalDoc } from "@/components/legal/legal-doc";
 import { SITE_URL } from "@/lib/site";
 
-/**
- * 운명관측소 — 계정 및 데이터 삭제 요청 안내.
- *
- * Google Play Console '데이터 보안 > 계정 삭제' 에 등록할 웹 URL: {SITE_URL}/paljaja/delete-account
- * (경로는 /paljaja/privacy 와 같은 /paljaja 네임스페이스 — 앱 이름이 바뀌어도 URL 유지)
- *
- * 처리 방식: 이메일 요청 → 대표님이 확인 후 수동 삭제 (2026-11-15 대표님 결정).
- * 백엔드 users 행 삭제 시 FK ON DELETE CASCADE 로 연결 데이터 전체가 함께 삭제된다.
- *
- * 신년 업데이트 개정 반영본 — 개인정보처리방침(/paljaja/privacy) 2026-11-27 공고·시행과 같은 날 게시.
- *   - 삭제 목록에 닉네임·고친 기록·태어난 시각 맞추기·정밀 관측·공유 링크 추가 (saju docs/legal 대조표 2장).
- *   - 별가루 결제 기록 중 법령상 보존 대상은 탈퇴 후에도 분리 보관 — 백엔드가 탈퇴 시 결제 기록을
- *     CASCADE 로 지우지 않고 남기는지 게시 전 확인할 것(대조표 4장 1번).
- */
+
 
 const CONTACT_EMAIL = "teobaek830@gmail.com";
 const MAIL_SUBJECT = "[운명관측소] 계정 삭제 요청";
 const MAIL_BODY = [
   "운명관측소 계정 삭제를 요청합니다.",
   "",
-  "- 로그인한 Google 계정 이메일: ",
+  "- 로그인 방법과 앱에 등록한 이메일: ",
   "- 요청 내용: 계정 및 전체 데이터 삭제 (일부 데이터만 삭제를 원하시면 적어 주세요)",
 ].join("\n");
 const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
@@ -59,6 +46,12 @@ export default function PaljajaDeleteAccountPage() {
       }
     >
       <Section title="1. 삭제 요청 방법">
+        <p>앱 홈 → 내 별 정보 · 고치기 → 계정 삭제에서 삭제하기를 선택하세요.
+          iPhone의 로그인 전 임시 계정은 첫 입력 화면의 계정 삭제에서도 지울 수 있습니다.
+          Apple로 로그인했다면 본인 확인을 다시 요청할 수 있습니다.
+          계정 삭제 후에도 Apple 계정의 ‘Apple로 로그인’ 목록에 앱이 표시되면 기기 설정에서 연결을 해제할 수 있습니다.
+          Apple에서 연결만 해제하면 서비스의 회원 정보가 삭제되지 않으므로 앱이나 아래 이메일로 삭제를 요청하세요.</p>
+        <p>앱을 열 수 없는 경우 이메일로도 요청하실 수 있습니다.</p>
         <ol className="list-decimal space-y-1 pl-5 text-foreground/80">
           <li>
             아래 이메일 주소로 계정 삭제 요청 메일을 보내 주세요.
@@ -73,8 +66,8 @@ export default function PaljajaDeleteAccountPage() {
             </div>
           </li>
           <li>
-            본문에 운명관측소에 <strong>로그인한 Google 계정 이메일</strong>을 적어 주세요.
-            본인 확인을 위해 가급적 해당 Google 계정 이메일로 보내 주시기 바랍니다.
+            본문에 <strong>로그인 방법과 앱에 등록한 이메일</strong>을 적어 주세요.
+            Apple에서 이메일을 가렸다면 앱에 연결된 중계 이메일을 사용하실 수 있습니다. 비밀번호나 인증번호는 보내지 마세요.
           </li>
           <li>요청을 확인한 뒤 지체 없이 삭제하고, 처리 결과를 이메일로 알려 드립니다.</li>
         </ol>
@@ -83,7 +76,7 @@ export default function PaljajaDeleteAccountPage() {
       <Section title="2. 삭제되는 데이터">
         <p>계정이 삭제되면 해당 계정에 연결된 아래 데이터가 모두 함께 삭제됩니다.</p>
         <ul className="list-disc space-y-1 pl-5 text-foreground/80">
-          <li>회원 정보 (Google 계정 식별자, 이메일 주소, 이름)</li>
+          <li>회원 정보 (Google 또는 Apple 계정 식별자, 이메일 주소, 이름)</li>
           <li>
             내 별 정보 (생년월일, 출생시간, 성별, 출생 도시, 직업, 연애·결혼 상태, 닉네임
             등)
@@ -94,7 +87,7 @@ export default function PaljajaDeleteAccountPage() {
           <li>이야기(AI 상담) 기록 (질문 및 AI 답변)</li>
           <li>내 별·날씨·두 별 풀이와 정밀 관측 결과</li>
           <li>공유 링크와 그 열람 기록</li>
-          <li>앱 이용 기록</li>
+          <li>앱 이용 기록, 답변 신고, 기기 알림 등록과 설정</li>
         </ul>
         <p>
           계정은 유지하면서 이야기 기록이나 고치기 전 내 별 정보 등 일부 데이터만
@@ -105,6 +98,12 @@ export default function PaljajaDeleteAccountPage() {
       <Section title="3. 보관될 수 있는 데이터">
         <ul className="list-disc space-y-1 pl-5 text-foreground/80">
           <li>
+            반복 가입으로 무료 이용 한도를 우회하는 일을 막기 위해 같은 로그인 계정으로는 탈퇴 후 365일 동안 다시 가입할 수 없습니다.
+            이 기간에는 로그인 서비스, 계정 식별자 해시(SHA-256), 탈퇴일과 제한 종료일을 별도로 보관합니다.
+            제한은 만료 시점에 자동으로 풀리며 관련 기록은 그다음 정리 작업에서 파기합니다.
+            임시 계정과 심사용 계정에는 이 제한을 적용하지 않습니다.
+          </li>
+          <li>
             서버 접속 기록 등 자동 생성 로그는 수집일로부터 30일이 지나면 자동
             삭제됩니다.
           </li>
@@ -113,7 +112,7 @@ export default function PaljajaDeleteAccountPage() {
             정보는 제공업체의 정책에 따라 삭제됩니다.
           </li>
           <li>관계 법령에 보존 의무가 있는 정보는 해당 기간 동안 보관 후 삭제됩니다.</li>
-          {/* 법무 확인: 보존 기간·분리 보관 방식, 남은 유료 별가루의 환불·소멸 안내 (대조표 3장 9번). */}
+          
           <li>
             별가루 충전·사용·환불 기록 중 법령상 보존 대상은 정해진 기간(최대 5년) 동안
             분리 보관한 뒤 삭제합니다. 회원 탈퇴 시 남은 별가루는 소멸합니다.

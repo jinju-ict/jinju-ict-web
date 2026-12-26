@@ -209,18 +209,35 @@ export async function fetchSharedSaju(
   }
 }
 
-/** 닫힌 공유 화면의 구글플레이 버튼 주소 — 백엔드 공개 설정(GET /config)의 store_url. */
-export async function fetchStoreUrl(): Promise<string> {
+// 공개 전이나 설정 조회 실패 시 iPhone을 Android 스토어로 보내지 않는다.
+export const IOS_SUPPORT_URL = "https://www.jinju-ict.com/paljaja/support";
+
+export function iosShareDestination(value: unknown): string {
+  if (typeof value !== "string") return IOS_SUPPORT_URL;
+  try {
+    const url = new URL(value);
+    if (url.origin === "https://apps.apple.com" && /\/id6847622549\/?$/.test(url.pathname)) {
+      return "https://apps.apple.com/kr/app/id6847622549";
+    }
+  } catch {
+    return IOS_SUPPORT_URL;
+  }
+  return IOS_SUPPORT_URL;
+}
+
+export async function fetchStoreUrl(ios = false): Promise<string> {
+  const fallback = ios ? IOS_SUPPORT_URL : DEFAULT_STORE_URL;
   try {
     const res = await fetch(`${apiBaseUrl()}/config`, {
       cache: "no-store",
       signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
-    if (!res.ok) return DEFAULT_STORE_URL;
+    if (!res.ok) return fallback;
     const body: unknown = await res.json();
-    if (typeof body !== "object" || body === null) return DEFAULT_STORE_URL;
-    return httpUrlOr((body as Record<string, unknown>).store_url, DEFAULT_STORE_URL);
+    if (typeof body !== "object" || body === null) return fallback;
+    const settings = body as Record<string, unknown>;
+    return ios ? iosShareDestination(settings.ios_store_url) : httpUrlOr(settings.store_url, fallback);
   } catch {
-    return DEFAULT_STORE_URL;
+    return fallback;
   }
 }

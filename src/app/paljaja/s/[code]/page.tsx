@@ -11,7 +11,7 @@ import {
   WuxingPlanet,
 } from "@/components/paljaja/hand-drawn";
 import {
-  DEFAULT_STORE_URL,
+  IOS_SUPPORT_URL,
   ELEMENT_META,
   ELEMENT_ORDER,
   SHARE_APP_NAME,
@@ -114,7 +114,7 @@ function Shell({ children, tag = true }: { children: React.ReactNode; tag?: bool
 function StoreButton({ href }: { href: string }) {
   return (
     <HandDrawnButton href={href} external seed={77}>
-      <span>내 별도 알아보기</span>
+      <span>{href === IOS_SUPPORT_URL ? "iPhone 이용 안내" : "내 별도 알아보기"}</span>
       <span aria-hidden="true" className="text-[var(--saju-accent)]">
         ›
       </span>
@@ -234,13 +234,11 @@ export default async function SharedSajuPage({ params }: PageProps) {
   const userAgent = (await headers()).get("user-agent");
   const shared = await fetchSharedSaju(code, { record: true, userAgent, includeReading: true });
 
-  if (!shared) {
-    // API 장애 시에도 fetchStoreUrl 이 기본 스토어 주소로 폴백한다.
-    const storeUrl = await fetchStoreUrl().catch(() => DEFAULT_STORE_URL);
-    return <ClosedShare storeUrl={storeUrl} />;
-  }
+  const ios = /iPhone|iPad|iPod|Macintosh.*Mobile/i.test(userAgent ?? "");
+  const storeUrl = ios || !shared ? await fetchStoreUrl(ios) : shared.storeUrl;
+  if (!shared) return <ClosedShare storeUrl={storeUrl} />;
 
-  const { summary, storeUrl, reading } = shared;
+  const { summary, reading } = shared;
   const meta = ELEMENT_META[summary.element];
 
   return (
