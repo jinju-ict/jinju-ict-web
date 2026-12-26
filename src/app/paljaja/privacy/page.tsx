@@ -7,9 +7,9 @@ import {
 } from "@/components/legal/legal-doc";
 import { SITE_URL } from "@/lib/site";
 
-// ⚠️ 게시 전 초안: 공고일과 시행일을 "연-월-일"로 정하기 전에는 배포하지 않는다.
-const ANNOUNCED_ON = "공고일 미정";
-const EFFECTIVE_ON = "시행일 미정";
+// 7일 전 공고 (대표님 결정 2026-12-26).
+const ANNOUNCED_ON = "2026-12-26";
+const EFFECTIVE_ON = "2027-01-02";
 
 /** "2027-01-20" → "2027년 1월 20일". 형식이 다르면 그대로 보여 준다. */
 function toKoreanDate(iso: string): string {
