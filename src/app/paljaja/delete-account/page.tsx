@@ -87,6 +87,7 @@ export default function PaljajaDeleteAccountPage() {
           <li>이야기(AI 상담) 기록 (질문 및 AI 답변)</li>
           <li>내 별·날씨·두 별 풀이와 정밀 관측 결과</li>
           <li>공유 링크와 그 열람 기록</li>
+          <li>캘린더 연결 정보, 일정 풀이와 안내 글, 챙긴 한 줄</li>
           <li>앱 이용 기록, 답변 신고, 기기 알림 등록과 설정</li>
         </ul>
         <p>
